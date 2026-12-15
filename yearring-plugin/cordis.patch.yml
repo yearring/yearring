@@ -1,0 +1,4 @@
+- insert:
+    - id: yearring
+      name: '@local/yearring'
+      config: {}

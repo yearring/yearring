@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Yearring",
+    "description": "Brings back what should surface before each turn. Stage one: an empty shell that registers nothing, used only to prove the package installs, starts, and uninstalls cleanly.",
+    "detail": "docs/DETAIL.md"
+  }
+}

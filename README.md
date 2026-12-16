@@ -1,5 +1,7 @@
 # 年轮 Yearring
 
+**中文** | [English](README.en.md)
+
 > 让记忆在需要的时候，回到你面前。
 
 **给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）用的本地优先 AI 记忆系统。**

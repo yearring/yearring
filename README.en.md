@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/logo-wordmark.svg" width="560" alt="Yearring"></p>
+
 # Yearring
 
 > Bring the past back when it matters.

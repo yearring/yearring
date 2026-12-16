@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/logo-wordmark.svg" width="560" alt="年轮 Yearring"></p>
+
 # 年轮 Yearring
 
 **中文** | [English](README.en.md)

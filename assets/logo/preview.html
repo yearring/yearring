@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年轮 Logo 优化预览</title>
+<style>
+  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f5f2ea; color: #1a2430; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 36px 30px 60px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  .sub { color: #6b7280; font-size: 13px; margin-bottom: 26px; }
+  .panel { border-radius: 20px; padding: 26px; margin-bottom: 22px; }
+  .dark { background: #070b10; color: #e8eef5; }
+  .light { background: #f5f2ea; border: 1px solid #ded7c7; }
+  .row { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; }
+  .item { text-align: center; }
+  .item img { display: block; }
+  .label { margin-top: 8px; font-size: 12px; color: #8b98a8; letter-spacing: 0.08em; }
+  .dark .label { color: #8b98a8; }
+  .light .label { color: #6b7280; }
+  .wide { background: #0c1b2c; padding: 20px 26px; border-radius: 18px; }
+  .wide img { width: min(760px, 100%); display: block; }
+  .note { font-size: 12px; color: #8b98a8; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>年轮 Yearring · Logo 优化预览</h1>
+    <div class="sub">根据小雅原稿重绘的矢量版：深底 App 图标 / 透明 mark / 小尺寸简化版 / 单色版 / 横版字标</div>
+
+    <div class="panel dark">
+      <div class="row">
+        <div class="item">
+          <img src="logo-app-icon.svg" width="300" height="300" alt="年轮 App 图标">
+          <div class="label">App 图标 · 300px</div>
+        </div>
+        <div class="item">
+          <img src="logo-app-icon.svg" width="96" height="96" alt="年轮 App 图标 96px">
+          <div class="label">96px</div>
+        </div>
+        <div class="item">
+          <img src="logo-app-icon.svg" width="48" height="48" alt="年轮 App 图标 48px">
+          <div class="label">48px</div>
+        </div>
+        <div class="item">
+          <img src="logo-mark-small.svg" width="48" height="48" alt="年轮小尺寸简化版 48px">
+          <div class="label">小尺寸简化版 48px</div>
+        </div>
+        <div class="item">
+          <img src="logo-mark.svg" width="180" height="180" alt="年轮透明 mark">
+          <div class="label">透明 mark（深底）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel light">
+      <div class="row">
+        <div class="item">
+          <img src="logo-mono-white.svg" width="160" height="160" alt="单色版" style="background:#0c1b2c;border-radius:28px;padding:16px">
+          <div class="label">单色白版（深底）</div>
+        </div>
+        <div class="item">
+          <img src="logo-mark.svg" width="140" height="140" alt="透明 mark 浅底">
+          <div class="label">透明 mark（浅底测试）</div>
+        </div>
+        <div class="item">
+          <img src="logo-app-icon.svg" width="140" height="140" alt="App 图标浅底">
+          <div class="label">App 图标（浅底）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wide">
+      <img src="logo-wordmark.svg" alt="年轮 Yearring 横版字标">
+      <div class="note">横版字标：片尾 / 封面 / README 顶部使用</div>
+    </div>
+  </div>
+</body>
+</html>

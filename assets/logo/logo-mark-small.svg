@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="年轮 Yearring 小尺寸标志">
+  <g fill="none" stroke-linecap="round">
+    <circle cx="64" cy="64" r="11" stroke="#E6B85C" stroke-width="4.5" stroke-dasharray="48 17" transform="rotate(-40 64 64)"/>
+    <circle cx="64" cy="64" r="27" stroke="#D9A94F" stroke-width="4.2" stroke-dasharray="120 48" transform="rotate(25 64 64)"/>
+    <circle cx="64" cy="64" r="44" stroke="#A98C57" stroke-width="3.8" stroke-dasharray="200 76" transform="rotate(-10 64 64)"/>
+    <circle cx="64" cy="64" r="58" stroke="#776A57" stroke-width="3.2" stroke-dasharray="260 105" transform="rotate(35 64 64)"/>
+  </g>
+  <circle cx="64" cy="64" r="5.4" fill="#F8F4EA"/>
+  <g stroke="#5EEAD4" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M81 38 C87 31 97 31 103 36 C97 42 87 43 81 38 Z"/>
+    <path d="M81 38 L75 34 M81 38 L75 42"/>
+  </g>
+</svg>

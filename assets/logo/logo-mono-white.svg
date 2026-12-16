@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="年轮 Yearring 单色标志">
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <circle cx="256" cy="256" r="40" stroke-width="11" stroke-dasharray="194 58" transform="rotate(-40 256 256)"/>
+    <circle cx="256" cy="256" r="86" stroke-width="10" stroke-dasharray="408 132" transform="rotate(25 256 256)"/>
+    <circle cx="256" cy="256" r="132" stroke-width="9" stroke-dasharray="614 216" transform="rotate(-10 256 256)"/>
+    <circle cx="256" cy="256" r="178" stroke-width="8" stroke-dasharray="820 298" transform="rotate(40 256 256)"/>
+    <circle cx="256" cy="256" r="224" stroke-width="7" stroke-dasharray="976 432" transform="rotate(-30 256 256)"/>
+  </g>
+  <path d="M256 74 C247 140 262 188 252 250 C244 302 260 358 250 438" stroke="#FFFFFF" stroke-width="3" opacity="0.55" fill="none" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="18" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="34" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.55"/>
+  <g stroke="#FFFFFF" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330 146 C352 120 390 118 416 138 C390 160 352 164 330 146 Z"/>
+    <path d="M330 146 L306 127 M330 146 L306 165"/>
+  </g>
+</svg>

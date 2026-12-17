@@ -124,6 +124,12 @@ Once installed, the next time you bring up an old story, it will be there.
 | `安装说明.md` | Five-step installation guide (Windows + DSH, Chinese) |
 | `版本.txt` | Current version and build time |
 
+## Updates and feedback
+
+- **Check for updates**: `node scripts\check-update.mjs` (the daily sync also checks once every 24 hours). It only reads the public GitHub Release; if the network is down it stays silent and never affects Yearring.
+- **Report a problem**: `node scripts\feedback.mjs` writes a feedback bundle to your desktop — version, OS, whether the data files exist, and recent error summaries, **without your memory text**. Read it yourself first, then post to [GitHub Issues](https://github.com/yearring/yearring/issues) or DM on Bilibili.
+- Please do not paste private original lines or names into an issue. Issues are checked every two or three days.
+
 ## Authors
 
 小雅 (Xiaoya) & saber. Winter 2026.

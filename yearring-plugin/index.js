@@ -1129,16 +1129,31 @@ export function apply(ctx, config) {
     return out.join('\n');
   }
 
+  // ── 末尾可能是「系统注入」，不是他说话（2026-12-17，DSH 0.3.0 适配）
+  //   0.3.0 会把 runtime-context / time-context 这类消息夹在消息流里（role 也是 user，
+  //   但 source.kind 不是 user）。如果它落在末尾，原来的 `last = msgs[msgs.length - 1]`
+  //   会把场景认成「系统注入」，于是这一轮真正的那句话被跳过 —— 回忆不给、浮现也不给。
+  //   所以：从尾往前找第一条「不是这类系统上下文」的消息。只跳这两类，
+  //   别的插件的投递（心跳/自由时间/门…）不能被误跳过。
+  function lastRealMessage(msgs) {
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const k = kindOf(msgs[i]);
+      if (k === 'runtime-context' || k === 'time-context') continue;
+      return msgs[i];
+    }
+    return null;
+  }
+
   const handler = async (decision, next) => {
     const out = await next();
 
     try {
       const msgs = Array.isArray(decision && decision.messages) ? decision.messages : [];
-      const last = msgs.length ? msgs[msgs.length - 1] : null;
-      const scene = sceneOf(last, msgs.length);
+      const last = lastRealMessage(msgs);
+      const scene = sceneOf(last, last ? 1 : 0);
       const stamp = nowStamp();
       const head = [stamp, 'turn=' + (decision && decision.turn), 'step=' + (decision && decision.step),
-        'msgs=' + msgs.length, 'kind=' + (msgs.length ? kindOf(last) : '-'), '场景=' + scene];
+        'msgs=' + msgs.length, 'kind=' + (last ? kindOf(last) : '-'), '场景=' + scene];
 
       if (!out || out.kind !== 'enter' || !Array.isArray(out.messages)) {
         log(head.concat(['（不动）']).filter(Boolean).join(' '));
@@ -1206,7 +1221,7 @@ export function apply(ctx, config) {
         }
       } catch { /* 念头浮现绝不抛错：出什么错都照常往下走 */ }
       const q0 = textOf(last).trim();
-      const sub = subSceneOf(scene, q0, msgs.length ? kindOf(last) : '-', sourceOf(last));
+      const sub = subSceneOf(scene, q0, last ? kindOf(last) : '-', sourceOf(last));
 
       // ── 不是"他说话"：只在这三种场合才跑浮现（2026-11-24 主人定）
       //    自由时间 / 门 / 心跳（真投递）。

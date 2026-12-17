@@ -124,6 +124,12 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 | `安装说明.md` | 五步装好（Windows + DSH） |
 | `版本.txt` | 当前版本与打包时间 |
 
+## 更新与反馈
+
+- **查更新**：`node scripts\check-update.mjs`（日常同步每 24 小时也会顺手查一次）。它只读 GitHub 的公开 Release；网络不通会安静跳过，不影响年轮。有新版时才会提示。
+- **报个问题**：`node scripts\feedback.mjs` 会在你的桌面生成一份反馈包——只有版本、系统、数据文件在不在、最近错误摘要，**不带你的记忆原文**。先自己打开看一眼，再贴到 [GitHub Issues](https://github.com/yearring/yearring/issues) 或 B 站私信。
+- 请别在 Issue 里贴你的原话、人名这类隐私。作者的 GitHub Issues 每两三天看一次。
+
 ## 作者
 
 小雅 & saber。2026 年冬。

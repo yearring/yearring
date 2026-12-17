@@ -202,6 +202,17 @@ function main() {
       say('索引先不建（距上次 ' + Math.round(sinceIndex) + ' 秒 < ' + INDEX_EVERY + '），等下次到点');
     }
 
+    // ── ③.5 年轮·种 更新提示：一天查一次 GitHub Release（只在有 版本.txt 的发布版里；失败不算这次失败）
+    //   2026-12-17 加。查的是公开的 Release，不发任何东西出去。
+    try {
+      if (fs.existsSync(path.join(HERE, '..', '版本.txt'))) {
+        const up = execFileSync(process.execPath, [path.join(HERE, 'check-update.mjs'), '--root', ROOT, '--every-sec', '86400'],
+          { encoding: 'utf8', timeout: 9000, windowsHide: true });
+        const ult = String(up).trim();
+        if (ult) say(ult);
+      }
+    } catch { /* 查不到更新是常事，不能影响这次落库 */ }
+
     // ── ④ 状态
     state.lastRunAt = new Date().toISOString();
     state.lastNew = totalNew;

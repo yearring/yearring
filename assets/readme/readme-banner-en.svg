@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Yearring · Long-term memory for AI companions">
+  <defs>
+    <radialGradient id="bgGlowTeal" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGlowAmber" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="iconHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E6B85C" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#E6B85C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldRule" x1="0" x2="1">
+      <stop offset="0%" stop-color="#E6B85C" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#E6B85C" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.2" fill="#E8EEF5" fill-opacity="0.10"/>
+    </pattern>
+    <mask id="dotMask">
+      <radialGradient id="dotFade" cx="50%" cy="50%" r="55%">
+        <stop offset="0%" stop-color="#fff" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="1280" height="420" fill="url(#dotFade)"/>
+    </mask>
+    <clipPath id="iconClip">
+      <rect x="62" y="112" width="196" height="196" rx="43"/>
+    </clipPath>
+    <g id="appIcon">
+      <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgIcon)"/>
+      <rect x="8" y="8" width="496" height="496" rx="106" fill="none" stroke="#F8F4EA" stroke-opacity="0.06" stroke-width="2"/>
+      <g fill="none" stroke-linecap="round">
+        <circle cx="256" cy="256" r="40" stroke="#E6B85C" stroke-width="11" stroke-dasharray="194 58" transform="rotate(-40 256 256)"/>
+        <circle cx="256" cy="256" r="86" stroke="#D9A94F" stroke-width="10" stroke-dasharray="408 132" transform="rotate(25 256 256)"/>
+        <circle cx="256" cy="256" r="132" stroke="#B89352" stroke-width="9" stroke-dasharray="614 216" transform="rotate(-10 256 256)"/>
+        <circle cx="256" cy="256" r="178" stroke="#8E7A58" stroke-width="8" stroke-dasharray="820 298" transform="rotate(40 256 256)"/>
+        <circle cx="256" cy="256" r="224" stroke="#6F6453" stroke-width="7" stroke-dasharray="976 432" transform="rotate(-30 256 256)"/>
+      </g>
+      <path d="M256 74 C247 140 262 188 252 250 C244 302 260 358 250 438" stroke="#C7B08A" stroke-width="3" opacity="0.55" fill="none" stroke-linecap="round"/>
+      <circle cx="256" cy="256" r="18" fill="#F8F4EA"/>
+      <circle cx="256" cy="256" r="34" fill="none" stroke="#E6B85C" stroke-width="5" opacity="0.55"/>
+      <g stroke="#5EEAD4" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M330 146 C352 120 390 118 416 138 C390 160 352 164 330 146 Z"/>
+        <path d="M330 146 L306 127 M330 146 L306 165"/>
+        <circle cx="392" cy="136" r="2.6" fill="#5EEAD4" stroke="none"/>
+      </g>
+    </g>
+    <radialGradient id="bgIcon" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#152B40"/>
+      <stop offset="100%" stop-color="#0C1B2C"/>
+    </radialGradient>
+  </defs>
+
+  <!-- canvas -->
+  <rect width="1280" height="420" fill="#070B10"/>
+  <ellipse cx="860" cy="40" rx="520" ry="300" fill="url(#bgGlowTeal)"/>
+  <ellipse cx="150" cy="400" rx="440" ry="300" fill="url(#bgGlowAmber)"/>
+  <rect width="1280" height="420" fill="url(#dots)" mask="url(#dotMask)"/>
+
+  <!-- decorative rings behind icon -->
+  <g fill="none" stroke-linecap="round" opacity="0.55">
+    <circle cx="160" cy="210" r="174" stroke="#E6B85C" stroke-opacity="0.18" stroke-width="1.5"/>
+    <circle cx="160" cy="210" r="232" stroke="#E6B85C" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="4 10"/>
+    <circle cx="160" cy="210" r="300" stroke="#B89352" stroke-opacity="0.10" stroke-width="1.5"/>
+  </g>
+
+  <!-- top meta -->
+  <g font-family="Consolas, 'Courier New', monospace">
+    <rect x="62" y="38" width="290" height="34" rx="17" fill="#5EEAD4" fill-opacity="0.08" stroke="#5EEAD4" stroke-opacity="0.45"/>
+    <circle cx="82" cy="55" r="4.5" fill="#5EEAD4"/>
+    <text x="96" y="60" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13.5" font-weight="600" fill="#5EEAD4" letter-spacing="1.1">OPEN SOURCE · AI MEMORY</text>
+    <text x="1218" y="60" text-anchor="end" font-size="14" fill="#8B98A8" letter-spacing="1.4">Yearring · v0.1.3 · MIT</text>
+  </g>
+
+  <!-- brand left -->
+  <ellipse cx="160" cy="210" rx="150" ry="150" fill="url(#iconHalo)"/>
+  <g transform="translate(62 112) scale(0.3828125)">
+    <use href="#appIcon"/>
+  </g>
+  <text x="296" y="196" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="62" font-weight="700" fill="#F8F4EA" letter-spacing="5">年轮</text>
+  <text x="300" y="238" font-family="Consolas, 'Courier New', monospace" font-size="23" fill="#5EEAD4" letter-spacing="7">Yearring</text>
+  <rect x="300" y="258" width="168" height="2" fill="url(#goldRule)"/>
+  <text x="300" y="296" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="17" fill="#C9D4E1" letter-spacing="0.8">Long-term memory</text>
+  <text x="300" y="324" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="17" fill="#C9D4E1" letter-spacing="0.8">for AI companions</text>
+
+  <!-- divider -->
+  <line x1="540" y1="92" x2="540" y2="328" stroke="#E6B85C" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- hook right -->
+  <text x="594" y="130" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#8B98A8" letter-spacing="2.4">LONG-TERM MEMORY FOR AI COMPANIONS</text>
+  <text x="592" y="198" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="32" font-weight="700" fill="#F8F4EA" letter-spacing="0.6">Tired of AI&#39;s <tspan fill="#F6C76B">seven-second</tspan> memory?</text>
+  <text x="594" y="246" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16.5" fill="#C9D4E1" letter-spacing="0.3">Context-independent memory · bringing memories back <tspan fill="#5EEAD4">when they matter</tspan></text>
+
+  <!-- chips -->
+  <g font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" fill="#F3D59B" letter-spacing="0.8">
+    <g>
+      <rect x="594" y="292" width="108" height="34" rx="17" fill="#E6B85C" fill-opacity="0.07" stroke="#E6B85C" stroke-opacity="0.42"/>
+      <text x="648" y="314" text-anchor="middle">Truth source</text>
+    </g>
+    <g>
+      <rect x="712" y="292" width="124" height="34" rx="17" fill="#E6B85C" fill-opacity="0.07" stroke="#E6B85C" stroke-opacity="0.42"/>
+      <text x="774" y="314" text-anchor="middle">5D bookmarks</text>
+    </g>
+    <g>
+      <rect x="846" y="292" width="92" height="34" rx="17" fill="#E6B85C" fill-opacity="0.07" stroke="#E6B85C" stroke-opacity="0.42"/>
+      <text x="892" y="314" text-anchor="middle">Cold tray</text>
+    </g>
+    <g>
+      <rect x="948" y="292" width="104" height="34" rx="17" fill="#E6B85C" fill-opacity="0.07" stroke="#E6B85C" stroke-opacity="0.42"/>
+      <text x="1000" y="314" text-anchor="middle">Dual recall</text>
+    </g>
+    <g>
+      <rect x="1062" y="292" width="92" height="34" rx="17" fill="#E6B85C" fill-opacity="0.07" stroke="#E6B85C" stroke-opacity="0.42"/>
+      <text x="1108" y="314" text-anchor="middle">Surfacing</text>
+    </g>
+  </g>
+
+  <!-- bottom rule -->
+  <line x1="62" y1="366" x2="1218" y2="366" stroke="#7DD3FC" stroke-opacity="0.14" stroke-width="1"/>
+  <text x="62" y="396" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#8B98A8" letter-spacing="1.2">github.com/yearring/yearring</text>
+  <text x="1218" y="396" text-anchor="end" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#8B98A8" letter-spacing="1.2">Demo data is fictional</text>
+</svg>

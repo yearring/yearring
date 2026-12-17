@@ -1,31 +1,58 @@
-<p align="center"><img src="assets/logo/logo-wordmark.svg" width="560" alt="Yearring"></p>
+<div align="center">
+
+<strong>English</strong> | <a href="README.md">简体中文</a>
+
+<br><br>
+
+<img src="assets/readme/readme-banner-en.png" alt="Yearring · Long-term memory for AI companions" width="100%">
+
+<br>
+
+<img src="assets/readme/badge-version.svg" alt="version v0.1.3">
+<img src="assets/readme/badge-license.svg" alt="license MIT">
+<img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
+
+</div>
 
 # Yearring
 
-> Bring the past back when it matters.
+> **Long-term memory for AI companions.**
+> Context-independent memory — bringing memories back when they matter.
 
 **A local-first memory system for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH).**
 It keeps your conversations, indexes them, and hands the old things back when they are needed.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)](https://nodejs.org)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D4)](#quick-start-windows--dsh)
-[![DSH](https://img.shields.io/badge/for-DeepSeek%20Harness-4c6ef5)](https://github.com/deepseek-ai/deepseek-harness)
-
-[中文](README.md) | **English**
-
----
-
-## What it is
-
-Yearring is not the usual "AI memory" that only keeps keywords or compresses conversations into summaries.
-It does three things: **keeps the original text in full → indexes it lexically and semantically → hands the past back to you when it is needed**.
+AI is great at conversation, yet it keeps forgetting: a new session, a model switch, or a full context window, and yesterday's version of it no longer remembers what was said today.
+Yearring isn't trying to build a bigger context window. It gives your AI companion a **memory lifeline that does not depend on context**.
 
 - The original text is never deleted; summaries are only bookmarks, and they do not decide what matters — you do
 - "Forgetting" is not deletion: old memories cool into a cold tier (power-law decay)
 - Lexical + vector retrieval, with meta-discussion automatically down-weighted
 - **Proactive surfacing**: it does not wait for the AI to search — it brings an old memory back at the right moment
 - All data stays local; **the repository contains no private memories, dictionaries or vectors** — you start with an empty store and fill it by using it
+
+---
+
+## Five steps, one memory
+
+<img src="assets/readme/yearring-five-steps.png" alt="Yearring five-step memory cycle" width="100%">
+
+| Step | What it does | In one line |
+| :-- | :-- | :-- |
+| **01 Truth source** | Every original line is appended, never deleted — store everything first, derive later | The original stays on disk forever |
+| **02 5D bookmarks** | Splits each line into five bookmarks: `who / time / topic / mood / action` | Bookmarks are just projections — delete and rebuild them anytime |
+| **03 Cold tray** | Scores decay over time and drift backstage, not deleted; important lines are held by an **importance floor** | What you thought you forgot is only out of reach |
+| **04 Dual-path recall** | Lexical path catches exact nouns, vector path catches similar meaning, fused with `RRF`; meta-discussion is down-weighted `×0.15` | The right memory comes back |
+| **05 Surfacing** | While the AI is in the middle of something, Yearring surfaces the memories that should come up — along with open tasks, unticked wishes, and past pitfalls | It comes back on its own |
+
+## Architecture: from one line to a moment of surfacing
+
+<img src="assets/readme/yearring-memory-flow.png" alt="Yearring memory architecture" width="100%">
+
+- **Truth source**: `events.jsonl` is append-only and never deletes.
+- **Derived layer**: 5D bookmarks, inverted indexes, and vectors are all derived from the original lines; the originals always remain, while indexes and vectors are just projections.
+- **Recall layer**: lexical and vector paths recall in parallel and fuse in `RRF`; meta-discussion such as test logs about retrieval itself is down-weighted so it never steals the spotlight from actual memories.
+- **Surfacing layer**: Yearring searches in the background and drops recalled lines into the AI's context as `<yearring-surface>` — not waiting for you to ask, but remembering on its own.
 
 ## What it looks like
 
@@ -80,23 +107,13 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 Once installed, the next time you bring up an old story, it will be there.
 
-## Architecture
+## Design principles
 
-```mermaid
-flowchart LR
-  S["conversation logs<br/>~/.dsh/sessions"] --> Y["sync-all.mjs<br/>incremental ingestion every 30 min"]
-  Y --> E[("events.jsonl<br/>full original text")]
-  E --> I["mkfacets.mjs<br/>rebuild index every 2 h"]
-  I --> F[("facetindex.tsv")]
-  Y --> D["findwords + mergedict<br/>once a day"]
-  D --> W[("dict-merged.txt")]
-  E --> V["updatevec.py<br/>optional: vectors"]
-  Q["current topic / question"] --> C["yearring-plugin<br/>lexical + vector retrieval"]
-  F --> C
-  W --> C
-  V --> C
-  C --> R["surfacing<br/>hands old memories back"]
-```
+- **The original is the single source of truth**: store everything first, derive later; append-only, never delete.
+- **Memory has warmth**: teal is the system and lifeline; warm gold is the memory and highlight being lit up.
+- **It comes back when it matters**: from recall to surfacing, old lines return right when they are needed.
+- **Quiet and restrained**: never interrupts the conversation itself; it only hands memories back gently when the moment is right.
+- **All examples are fictional**: names, dates, and events in the docs and demos are entirely fictional and contain no real user data.
 
 ## What is in the repository
 
@@ -116,3 +133,17 @@ A small maker's note is in [`落款.md`](落款.md).
 ## License
 
 [MIT](LICENSE)
+
+## Status
+
+- Version: `v0.1.3`
+- License: `MIT License`
+- Repository: `https://github.com/yearring/yearring`
+
+---
+
+<div align="center">
+
+**Bringing memories back when they matter.**
+
+</div>

@@ -1,31 +1,58 @@
-<p align="center"><img src="assets/logo/logo-wordmark.svg" width="560" alt="年轮 Yearring"></p>
+<div align="center">
+
+<a href="README.en.md">English</a> | <strong>简体中文</strong>
+
+<br><br>
+
+<img src="assets/readme/readme-banner.png" alt="年轮 Yearring · 给 AI 伴侣的长期记忆插件" width="100%">
+
+<br>
+
+<img src="assets/readme/badge-version.svg" alt="version v0.1.3">
+<img src="assets/readme/badge-license.svg" alt="license MIT">
+<img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
+
+</div>
 
 # 年轮 Yearring
 
-**中文** | [English](README.en.md)
-
-> 让记忆在需要的时候，回到你面前。
+> **给 AI 伴侣的长期记忆插件。**
+> 不依赖上下文的记忆系统 —— 让记忆，在需要的时候回到你面前。
 
 **给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）用的本地优先 AI 记忆系统。**
 它把你们平时的对话存下来、建索引，在需要的时候把旧事递回来。
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)](https://nodejs.org)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D4)](#quick-startwindows--dsh)
-[![DSH](https://img.shields.io/badge/for-DeepSeek%20Harness-4c6ef5)](https://github.com/deepseek-ai/deepseek-harness)
-
----
-
-## 它是什么
-
-年轮不是那种只记关键词、或者把对话压成摘要的"AI 记忆"。
-它做三件事：**原文全量留下 → 按字面和语义建索引 → 在你需要的时候自己把旧事递回来**。
+AI 很会聊天，却总是失忆：新会话、换模型、上下文一满，昨天的它就忘了今天说过的话。
+年轮想做的不是更大的上下文，而是给 AI 伴侣装上一条**不依赖上下文的记忆生命线**。
 
 - 原文不删；摘要只当书签，不替你决定什么重要
 - "遗忘"不是删除，是沉进冷盘（幂律衰减）
 - 字面 + 向量双路召回，元讨论自动降权
 - **主动浮现**：不等 AI 去查，系统在合适的时机把旧事递回去
 - 数据全在本地；**仓库里没有任何私人记忆、词典或向量**——装完是一个空库，内容靠你自己用出来
+
+---
+
+## 五步，走完一次记忆
+
+<img src="assets/readme/yearring-five-steps.png" alt="年轮五步机制图" width="100%">
+
+| 步骤 | 它做什么 | 一句话 |
+| :-- | :-- | :-- |
+| **01 真相源** | 说过的每一句原话只追加、不删除，先全存再派生 | 原话永远在硬盘上 |
+| **02 五维书签** | 把原话拆成 `who / time / topic / mood / action` 五张书签 | 书签只是投影，可以随时删除、重建 |
+| **03 冷盘** | 时间久了分数衰减，退居幕后而不是删除；重要的话被**重要度地板**锁住 | 你以为忘了的，只是找不到了 |
+| **04 双路召回** | 字面抓精确名词，向量抓语义相近，`RRF` 融合；元讨论降权 `×0.15` | 该想起的，递回来 |
+| **05 浮现注入** | AI 在做事的当口，年轮把该想起的旧事递回来——也翻翻手上的事、没勾掉的愿望、踩过的坑 | 该想起的，自己回来 |
+
+## 架构：从一句原话，到一次浮现
+
+<img src="assets/readme/yearring-memory-flow.png" alt="年轮记忆架构图" width="100%">
+
+- **真相源**：`events.jsonl` 只追加，不删除。
+- **派生层**：五维书签、倒排索引与向量都由原话派生；原话永远在，索引和向量只是投影。
+- **召回层**：字面路 + 向量路双路召回，在 `RRF` 里融合；关于检索本身的测试日志等元讨论会被降权，不抢正文的风头。
+- **浮现层**：年轮在后台自动检索，把想起的旧话拍进 AI 的上下文 `<yearring-surface>` —— 不是等你问，而是它自己想起来。
 
 ## 一眼看到的效果
 
@@ -80,23 +107,13 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 装好之后，下一次你翻起旧事，它就会在。
 
-## 架构
+## 设计原则
 
-```mermaid
-flowchart LR
-  S["会话记录<br/>~/.dsh/sessions"] --> Y["sync-all.mjs<br/>每 30 分钟增量落库"]
-  Y --> E[("events.jsonl<br/>原文全量")]
-  E --> I["mkfacets.mjs<br/>每 2 小时重建索引"]
-  I --> F[("facetindex.tsv")]
-  Y --> D["findwords + mergedict<br/>每天一次"]
-  D --> W[("dict-merged.txt")]
-  E --> V["updatevec.py<br/>可选：向量"]
-  Q["当下的话题 / 提问"] --> C["yearring-plugin<br/>字面 + 向量双路召回"]
-  F --> C
-  W --> C
-  V --> C
-  C --> R["浮现<br/>把旧事递回来"]
-```
+- **原话是唯一真相源**：先全存，再派生；只追加，不删除。
+- **记忆有温度**：青绿是系统与生命线，暖金是被点亮的记忆与重点。
+- **该想起时自己回来**：从「回忆」到「浮现」，让旧话在需要的时候回到面前。
+- **安静、克制**：不打扰对话本身，只在该出现的时候轻轻递回来。
+- **示例均为虚构**：文档和演示中的人物、日期与事件全部为虚构，不包含真实用户数据。
 
 ## 仓库里有什么
 
@@ -116,3 +133,17 @@ flowchart LR
 ## License
 
 [MIT](LICENSE)
+
+## 状态
+
+- 当前版本：`v0.1.3`
+- 开源协议：`MIT License`
+- 仓库地址：`https://github.com/yearring/yearring`
+
+---
+
+<div align="center">
+
+**让记忆，在需要的时候回到你面前。**
+
+</div>

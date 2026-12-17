@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-label="年轮记忆架构图：原话进入真相源，派生五维书签与索引，双路召回后浮现注入 AI 上下文">
+  <defs>
+    <radialGradient id="bgTeal" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgAmber" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F1720"/>
+      <stop offset="100%" stop-color="#0A0F16"/>
+    </linearGradient>
+    <linearGradient id="goldRule" x1="0" x2="1">
+      <stop offset="0%" stop-color="#E6B85C" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#E6B85C" stop-opacity="0"/>
+    </linearGradient>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5EEAD4" fill-opacity="0.7"/>
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#E6B85C" fill-opacity="0.75"/>
+    </marker>
+    <pattern id="dots3" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.1" fill="#E8EEF5" fill-opacity="0.07"/>
+    </pattern>
+    <mask id="fade3">
+      <radialGradient id="fade3g" cx="50%" cy="42%" r="70%">
+        <stop offset="0%" stop-color="#fff" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="1200" height="580" fill="url(#fade3g)"/>
+    </mask>
+  </defs>
+
+  <rect width="1200" height="580" fill="#070B10"/>
+  <ellipse cx="560" cy="60" rx="620" ry="340" fill="url(#bgTeal)"/>
+  <ellipse cx="1110" cy="560" rx="420" ry="260" fill="url(#bgAmber)"/>
+  <rect width="1200" height="580" fill="url(#dots3)" mask="url(#fade3)"/>
+
+  <!-- header -->
+  <text x="56" y="46" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#5EEAD4" letter-spacing="2">ARCHITECTURE / 一次记忆的旅程</text>
+  <text x="56" y="92" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="36" font-weight="700" fill="#F8F4EA" letter-spacing="2">从一句原话，到一次<tspan fill="#F6C76B">浮现</tspan></text>
+  <text x="1144" y="88" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#8B98A8" letter-spacing="1.4">EVENTS → PROJECTIONS → RECALL → SURFACE</text>
+
+  <!-- column 1: truth source -->
+  <rect x="56" y="160" width="220" height="320" rx="18" fill="url(#card)" stroke="#7DD3FC" stroke-opacity="0.26"/>
+  <text x="78" y="192" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#8B98A8" letter-spacing="1.2">01 / SOURCE</text>
+  <text x="78" y="226" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#F8F4EA" letter-spacing="1">真相源</text>
+  <text x="78" y="256" font-family="Consolas, 'Courier New', monospace" font-size="13" fill="#7DD3FC">events.jsonl</text>
+  <line x1="78" y1="274" x2="254" y2="274" stroke="#7DD3FC" stroke-opacity="0.14"/>
+  <rect x="78" y="290" width="176" height="44" rx="10" fill="#090E15" stroke="#7DD3FC" stroke-opacity="0.16"/>
+  <text x="90" y="309" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#5EEAD4">{ who: "小满",</text>
+  <text x="90" y="325" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#F6C76B">  text: "想带你看海" }</text>
+  <rect x="78" y="346" width="176" height="44" rx="10" fill="#090E15" stroke="#7DD3FC" stroke-opacity="0.16"/>
+  <text x="90" y="365" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#5EEAD4">{ who: "阿澈",</text>
+  <text x="90" y="381" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#F6C76B">  text: "记得带伞" }</text>
+  <rect x="78" y="410" width="128" height="28" rx="14" fill="#5EEAD4" fill-opacity="0.08" stroke="#5EEAD4" stroke-opacity="0.45"/>
+  <text x="142" y="428" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="600" fill="#5EEAD4" letter-spacing="1">● 只追加，不删除</text>
+  <text x="78" y="464" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B7888">append-only · 原文永远在</text>
+
+  <!-- arrow 1 -->
+  <line x1="278" y1="320" x2="312" y2="320" stroke="#5EEAD4" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
+  <text x="295" y="306" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#8B98A8">派生</text>
+
+  <!-- column 2: projections -->
+  <rect x="318" y="160" width="246" height="320" rx="18" fill="url(#card)" stroke="#7DD3FC" stroke-opacity="0.22"/>
+  <text x="340" y="192" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#8B98A8" letter-spacing="1.2">02 / PROJECTIONS</text>
+  <text x="340" y="226" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#F8F4EA" letter-spacing="1">五维书签</text>
+  <text x="340" y="252" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#8B98A8">facetindex.tsv · vectors.f16</text>
+  <line x1="340" y1="268" x2="542" y2="268" stroke="#7DD3FC" stroke-opacity="0.14"/>
+  <g font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" fill="#C9D4E1">
+    <rect x="340" y="280" width="202" height="24" rx="12" fill="#5EEAD4" fill-opacity="0.06" stroke="#5EEAD4" stroke-opacity="0.2"/>
+    <text x="352" y="297" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#5EEAD4">who</text><text x="398" y="297">谁说的</text>
+    <rect x="340" y="310" width="202" height="24" rx="12" fill="#5EEAD4" fill-opacity="0.06" stroke="#5EEAD4" stroke-opacity="0.2"/>
+    <text x="352" y="327" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#5EEAD4">time</text><text x="398" y="327">什么时候</text>
+    <rect x="340" y="340" width="202" height="24" rx="12" fill="#5EEAD4" fill-opacity="0.06" stroke="#5EEAD4" stroke-opacity="0.2"/>
+    <text x="352" y="357" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#5EEAD4">topic</text><text x="398" y="357">聊什么</text>
+    <rect x="340" y="370" width="202" height="24" rx="12" fill="#5EEAD4" fill-opacity="0.06" stroke="#5EEAD4" stroke-opacity="0.2"/>
+    <text x="352" y="387" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#5EEAD4">mood</text><text x="398" y="387">什么情绪</text>
+    <rect x="340" y="400" width="202" height="24" rx="12" fill="#5EEAD4" fill-opacity="0.06" stroke="#5EEAD4" stroke-opacity="0.2"/>
+    <text x="352" y="417" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#5EEAD4">action</text><text x="398" y="417">做了什么</text>
+  </g>
+  <text x="340" y="458" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#8B98A8">只是投影，可随时删除重建</text>
+
+  <!-- arrow 2 -->
+  <line x1="564" y1="320" x2="604" y2="320" stroke="#5EEAD4" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
+  <text x="584" y="306" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#8B98A8">检索</text>
+
+  <!-- column 3: recall -->
+  <rect x="606" y="160" width="246" height="320" rx="18" fill="url(#card)" stroke="#E6B85C" stroke-opacity="0.28"/>
+  <text x="628" y="192" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#8B98A8" letter-spacing="1.2">03 / RECALL</text>
+  <text x="628" y="226" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#F8F4EA" letter-spacing="1">双路召回</text>
+  <text x="628" y="252" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#8B98A8">时间衰减 · 冷盘 · 重要度地板</text>
+  <line x1="628" y1="268" x2="830" y2="268" stroke="#7DD3FC" stroke-opacity="0.14"/>
+  <rect x="628" y="282" width="96" height="46" rx="10" fill="#090E15" stroke="#5EEAD4" stroke-opacity="0.3"/>
+  <text x="676" y="301" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" fill="#5EEAD4" font-weight="600">字面路</text>
+  <text x="676" y="318" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#8B98A8">精确名词</text>
+  <rect x="734" y="282" width="96" height="46" rx="10" fill="#090E15" stroke="#7DD3FC" stroke-opacity="0.3"/>
+  <text x="782" y="301" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" fill="#7DD3FC" font-weight="600">向量路</text>
+  <text x="782" y="318" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="10.5" fill="#8B98A8">语义相近</text>
+  <line x1="676" y1="330" x2="728" y2="352" stroke="#5EEAD4" stroke-opacity="0.45"/>
+  <line x1="782" y1="330" x2="730" y2="352" stroke="#7DD3FC" stroke-opacity="0.45"/>
+  <rect x="666" y="354" width="124" height="30" rx="15" fill="#5EEAD4" fill-opacity="0.08" stroke="#5EEAD4" stroke-opacity="0.45"/>
+  <text x="728" y="374" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#5EEAD4">RRF 融合</text>
+  <rect x="628" y="398" width="202" height="30" rx="15" fill="#F59E0B" fill-opacity="0.07" stroke="#E6B85C" stroke-opacity="0.42"/>
+  <text x="729" y="418" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" fill="#F6C76B" letter-spacing="0.5">元讨论降权 ×0.15</text>
+  <text x="628" y="458" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#8B98A8">不抢正文风头，该想起的回来</text>
+
+  <!-- arrow 3 -->
+  <line x1="854" y1="320" x2="890" y2="320" stroke="#E6B85C" stroke-opacity="0.65" stroke-width="1.5" marker-end="url(#arrowGold)"/>
+  <text x="872" y="306" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#8B98A8">注入</text>
+
+  <!-- column 4: surface -->
+  <rect x="892" y="160" width="252" height="320" rx="18" fill="url(#card)" stroke="#E6B85C" stroke-opacity="0.36"/>
+  <text x="914" y="192" font-family="Consolas, 'Courier New', monospace" font-size="11" fill="#8B98A8" letter-spacing="1.2">04 / SURFACE</text>
+  <text x="914" y="226" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#F8F4EA" letter-spacing="1">浮现注入</text>
+  <text x="914" y="254" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#7DD3FC">&lt;yearring-surface&gt;</text>
+  <line x1="914" y1="270" x2="1122" y2="270" stroke="#7DD3FC" stroke-opacity="0.14"/>
+  <rect x="914" y="286" width="208" height="62" rx="12" fill="#18140C" stroke="#F59E0B" stroke-opacity="0.3"/>
+  <text x="928" y="309" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#5EEAD4">年轮 · 主动浮现</text>
+  <text x="928" y="331" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#E8EEF5">「想带你看海」<tspan fill="#F6C76B">被递了回来</tspan></text>
+  <text x="914" y="380" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" fill="#C9D4E1">不必等你问，它自己想起来</text>
+  <rect x="914" y="398" width="150" height="28" rx="14" fill="#F59E0B" fill-opacity="0.07" stroke="#E6B85C" stroke-opacity="0.45"/>
+  <text x="989" y="416" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="600" fill="#F6C76B" letter-spacing="1">回忆 → 浮现</text>
+  <text x="914" y="458" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B7888">surface into context</text>
+
+  <!-- footer -->
+  <line x1="56" y1="520" x2="1144" y2="520" stroke="#7DD3FC" stroke-opacity="0.12"/>
+  <text x="56" y="550" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" fill="#8B98A8" letter-spacing="1">原话永远在硬盘上 · 索引与向量只是投影 · 示例人物与数据均为虚构</text>
+  <text x="1144" y="550" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#8B98A8" letter-spacing="1">Yearring v0.1.3 · MIT</text>
+</svg>

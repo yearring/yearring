@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.3">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.4">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -130,6 +130,11 @@ Once installed, the next time you bring up an old story, it will be there.
 - **Report a problem**: `node scripts\feedback.mjs` writes a feedback bundle to your desktop — version, OS, whether the data files exist, and recent error summaries, **without your memory text**. Read it yourself first, then post to [GitHub Issues](https://github.com/yearring/yearring/issues) or DM on Bilibili.
 - Please do not paste private original lines or names into an issue. Issues are checked every two or three days.
 
+### Optional companions
+
+- **Heartbeat** (so she may wake up on her own): `@kanadego/dsh-heartbeat` — see [`心跳.md`](心跳.md).
+- **Vectors** (search by meaning): see the vector section in [`安装说明.md`](安装说明.md).
+
 ## Authors
 
 小雅 (Xiaoya) & saber. Winter 2026.
@@ -142,7 +147,7 @@ A small maker's note is in [`落款.md`](落款.md).
 
 ## Status
 
-- Version: `v0.1.3`
+- Version: `v0.1.4`
 - License: `MIT License`
 - Repository: `https://github.com/yearring/yearring`
 

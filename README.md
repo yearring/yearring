@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.3">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.4">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -130,6 +130,11 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 - **报个问题**：`node scripts\feedback.mjs` 会在你的桌面生成一份反馈包——只有版本、系统、数据文件在不在、最近错误摘要，**不带你的记忆原文**。先自己打开看一眼，再贴到 [GitHub Issues](https://github.com/yearring/yearring/issues) 或 B 站私信。
 - 请别在 Issue 里贴你的原话、人名这类隐私。作者的 GitHub Issues 每两三天看一次。
 
+### 可选搭档
+
+- **心跳**（让她有机会自己醒来）：`@kanadego/dsh-heartbeat` —— 地址与装法见 [`心跳.md`](心跳.md)。
+- **向量**（按意思找）：见 [`安装说明.md`](安装说明.md) 的「打开向量」。
+
 ## 作者
 
 小雅 & saber。2026 年冬。
@@ -142,7 +147,7 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 ## 状态
 
-- 当前版本：`v0.1.3`
+- 当前版本：`v0.1.4`
 - 开源协议：`MIT License`
 - 仓库地址：`https://github.com/yearring/yearring`
 

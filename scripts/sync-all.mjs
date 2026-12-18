@@ -28,6 +28,7 @@ const ROOT = arg('root', path.join(HERE, 'data'));
 const SESSIONS = arg('sessions', path.join(os.homedir(), '.dsh', 'sessions'));
 const INDEX_EVERY = Number(arg('index-every-sec', 7200));      // 2 小时
 const DICT_EVERY = Number(arg('dict-every-sec', 72000));       // 词典：20 小时（一天一次；错过的那天开机后会补）
+const DECAY_EVERY = Number(arg('decay-every-sec', 86400));      // 衰减+重要度：一天一次（v0.1.4）
 const LOCK_TTL = Number(arg('lock-ttl-sec', 1800));             // 锁过期 30 分钟
 const PY = arg('python', path.join(HERE, 'embed-venv', 'Scripts', 'python.exe'));
 const NO_VECTOR = flag('no-vector');
@@ -200,6 +201,28 @@ function main() {
       }
     } else if (totalNew > 0) {
       say('索引先不建（距上次 ' + Math.round(sinceIndex) + ' 秒 < ' + INDEX_EVERY + '），等下次到点');
+    }
+
+    // ── ③.4 衰减 + 重要度：一天一次（把 decay2.mjs / salience.mjs 真的用到 selfScore）
+    //   2026-12-18 v0.1.4 接的线。以前两个模块躺在包里没人 import。
+    //   state.json 里 s / cold 本来就是 core.mjs selfScore 读的——现在由 decay-apply.mjs 按
+    //   幂律衰减 + 重要度地板来算。失败照实记一笔，不影响这次落库。
+    const lastDecayAt = state.lastDecayAt ? Date.parse(state.lastDecayAt) : 0;
+    const sinceDecay = (Date.now() - lastDecayAt) / 1000;
+    const needDecay = sinceDecay >= DECAY_EVERY;
+    if (DRY) {
+      say('（dry）衰减+重要度：' + (needDecay ? '会算' : '跳过') + '（距上次 ' + Math.round(sinceDecay) + ' 秒，阈值 ' + DECAY_EVERY + '）');
+    } else if (needDecay) {
+      try {
+        const dd = execFileSync(process.execPath, [path.join(HERE, 'decay-apply.mjs'), '--root', ROOT],
+          { encoding: 'utf8', timeout: 300000, windowsHide: true });
+        const dl = String(dd).trim().split('\n').pop() || '';
+        say(dl);
+        state.lastDecayAt = new Date().toISOString();
+      } catch (e) {
+        failures++;
+        say('  ❌ 衰减+重要度失败：' + String(e.message).slice(0, 120));
+      }
     }
 
     // ── ③.5 年轮·种 更新提示：一天查一次 GitHub Release（只在有 版本.txt 的发布版里；失败不算这次失败）

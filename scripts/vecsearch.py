@@ -15,7 +15,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, r'C:\Users\苏\.dsh\小肥鱼\记忆v2')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from embed import load, encode   # noqa: E402
 
 import numpy as np

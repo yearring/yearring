@@ -18,11 +18,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodeIndex } from './encode.mjs';
 import { splitFacets } from './facets.mjs';
+import { loadNames } from './names.mjs';
 import { loadDict } from './seg.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const ROOT = arg('root', path.join(HERE, 'data'));
+const NAMES = loadNames(ROOT);
 
 // 先加载词典（索引和查询用同一套分词）
 for (const f of ['dict-merged.txt', 'dict.txt']) {
@@ -56,7 +58,7 @@ for (const line of fs.readFileSync(evPath, 'utf8').split('\n')) {
   let ev;
   try { ev = JSON.parse(line); } catch { continue; }
   events++;
-  for (const [k, v] of splitFacets(ev)) {
+  for (const [k, v] of splitFacets(ev, NAMES)) {
     facets++;
     const key = k + ':' + v;
     if (!inv.has(key)) inv.set(key, new Set());

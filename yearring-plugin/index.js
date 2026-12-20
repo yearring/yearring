@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 
 // 失败浮现的认坑/排版（2026-12-07 抽出来，为的是能单独喂样例测）
@@ -24,6 +24,12 @@ import { parsePitfalls, findPitfall as pitFind, renderFailures as pitRender, ren
 import { buildPool } from './pool.mjs';
 // ★ 2026-12-13 W19：报次数 / 专门回头想过（失败就当没有，见文件内注释）
 import { readTimeline, timelineLine, lookback, clipText } from './kin.mjs';
+import { surfaceRender } from './lib/surface-render.mjs';
+import { surfacePick } from './lib/surface-pick.mjs';
+import { trySurface } from './lib/try-surface.mjs';
+import { recallForTurn } from './lib/recall.mjs';
+import { whenWord } from './lib/time-word.mjs';
+import { RECALL_WORDS, stripQuoted } from './lib/recall-words.mjs';
 
 // 本文件所在的目录（vecd.py 在这儿，不在 记忆v2 里）
 // 为什么要这个：vecSearch 的 dir 参数是 记忆v2（vecsearch.py 在那儿），
@@ -46,29 +52,15 @@ const LOG_DIR = DATA;
 const LOG = path.join(LOG_DIR, 'yearring.log');
 const MAX_BYTES = 512 * 1024;
 
+// 2026-12-20 · 适配第1步：称呼/角色从年轮自己的 config 读（names.mjs）；旧事件用 roleOf 兼容。
+const _namesMod = await import(pathToFileURL(path.join(MEM, 'names.mjs')).href);
+const NAMES = _namesMod.loadNames(DATA);
+const ROLE_OF = (ev) => _namesMod.roleOf(ev, NAMES);
+
 // 这个插件从哪读数据（默认读真身；插件 config 里写 root 可以改成别处）
 let ROOT = DATA;
 
-// ② "像在问过去"的信号词
-const RECALL_WORDS = [
-  '记得', '忘', '上次', '上回', '之前', '以前', '那天', '那次', '当时', '后来',
-  '我们说过', '你说过', '我说过', '还记得', '那件事', '那个事', '什么时候',
-  '有没有', '是不是有', '找回来', '想不起', '想得起来', '提过',
-];
-
-// ★ 引号里的词只算"被提到"，不算"在回忆"
-//   （2026-11-23 实测踩到：主人问「触发要说"记得"之类的话吗？」，
-//     "记得"在引号里，它照样触发，还给了「有记下来吗」——完全不相干。
-//     这是语言里"使用 vs 提及"的区别：说"记得"这两个字，不等于在回忆。）
-const QUOTE_PAIRS = [['「', '」'], ['『', '』'], ['“', '”'], ['《', '》'], ['（', '）'], ['(', ')'], ['"', '"'], ["'", "'"]];
-function stripQuoted(str) {
-  let out = String(str || '');
-  for (const [a, b] of QUOTE_PAIRS) {
-    const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    try { out = out.replace(new RegExp(esc(a) + '[^' + esc(a) + esc(b) + ']{0,40}' + esc(b), 'g'), ' '); } catch { }
-  }
-  return out;
-}
+// RECALL_WORDS / stripQuoted → ./lib/recall-words.mjs（2026-12-18 搬出）
 
 // 输出上限
 const MAX_CHARS = 120;
@@ -128,19 +120,7 @@ function textOf(m) {
 }
 
 // 时间按人感觉写（D148 那套的简化版）
-function whenWord(iso) {  try {
-    const t = Date.parse(iso);
-    if (!Number.isFinite(t)) return String(iso || '').slice(0, 10);
-    const d = new Date(t);
-    const now = new Date();
-    const sameDay = d.toDateString() === now.toDateString();
-    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    if (sameDay) return '今天 ' + hm;
-    const y = new Date(now.getTime() - 86400000);
-    if (d.toDateString() === y.toDateString()) return '昨天 ' + hm;
-    return (d.getMonth() + 1) + '-' + d.getDate();
-  } catch { return '?'; }
-}
+// whenWord → ./lib/time-word.mjs（2026-12-18 搬出）
 
 // ── 向量路：常驻一个 Python（2026-11-25 改）
 //
@@ -442,114 +422,7 @@ function surfDay(iso) {
 }
 
 // onlyRecentNoFallback：他说话时第二层想不起来就闭嘴（2026-11-24）
-function surfacePick(c, st, ctx) {
-  const open = surfReadOpen().filter((x) => !st.items[x.key]?.sleep);
-  const wishes = surfReadWishes().filter((x) => !st.items[x.key]?.sleep);
-
-  const layer1 = () => {
-    // ★ 2026-12-11 大改：第一层不再只看「账本 + 心愿」，改走 pool.mjs 的五源池子。
-    //   为什么：只有 4 条候选 × 一天一条 → 四天轮一圈，看着像「老是同一句话」。
-    //   现在是 30 条（心事 25 / 待办 5），两条线各浮一条，合在同一条消息里。
-    //   查证时顺带修掉两个老 bug（详见 pool.mjs 顶部注释）：
-    //     ① 待看.md 是 CRLF 行尾，老正则匹配不上 → 一条都读不到
-    //     ② 心愿「想要听得见声」被追加进「## 已经做掉的」小节 → 从来没当过候选
-    const todayStr = surfToday();
-    const skip = new Set();
-    for (const [k, v] of Object.entries(st.items || {})) {
-      if (!v) continue;
-      if (v.sleep) { skip.add(k); continue; }
-      if (v.cool) {
-        const days = (Date.now() - Date.parse(v.cool)) / 86400000;
-        if (days < 30) skip.add(k);
-        else { delete v.cool; v.shown = 0; }        // 睡满 30 天 → 醒过来，计数归零
-      }
-    }
-    let p;
-    try {
-      p = buildPool({ mem: MEM, home: HOME, hb: path.join(os.homedir(), '.dsh', 'heartbeat-data'), skip });
-    } catch { p = { mind: [], todo: [] }; }
-
-    const score = (x) => st.items[x.key]?.shown || 0;
-    const choose = (arr) => {
-      const fresh = (arr || []).filter((x) => st.items[x.key]?.lastDay !== todayStr);
-      if (!fresh.length) return null;
-      return [...fresh].sort((a, b) => score(a) - score(b))[0];
-    };
-    const m = choose(p.mind);
-    const td = choose(p.todo);
-    const first = m || td;
-    if (!first) return null;
-    const also = (first === m ? td : m);
-    const slim = (x) => (x ? { kind: x.kind, key: x.key, text: x.text, from: x.from, ageDays: x.ageDays } : null);
-    return Object.assign(slim(first), {
-      layer: 1,
-      lane: first === m ? 'mind' : 'todo',
-      also: slim(also),
-    });
-  };
-
-  const layer2 = () => {
-    // 2026-11-24 修：他说话的时候，取词**只用他的话**。
-    //   以前把账本也拼进来，结果「我刚刚吃完泡面哦」被账本里的「挪近」抢了，
-    //   浮出来的是板子的事，不是泡面。
-    //   自由时间/门/心跳不受此限（那些场合没有"他的话"，本来就该从手上取）。
-    const parts = [];
-    if (!ctx.onlyRecent) {
-      if (open[0]) parts.push(open[0].text);
-      if (wishes[0]) parts.push(wishes[0].what || wishes[0].text);
-    }
-    if (ctx.recent) parts.push(ctx.recent);
-    const raw = parts.join(' ').slice(0, 200);
-    if (!raw) return null;
-    const d = surfDistill(c, raw);
-    if (!d || !d.w) return null;
-    const r = c.search(d.w, 8);
-    const rows = (r.rows || []).slice().sort((a, b) => {
-      if (Math.abs(b.m - a.m) > 1e-9) return b.m - a.m;
-      const wa = a.ev.who === '主人' ? 0 : 1;
-      const wb = b.ev.who === '主人' ? 0 : 1;
-      if (wa !== wb) return wa - wb;
-      return Date.parse(b.ev.at) - Date.parse(a.ev.at);
-    });
-    const today = surfToday();
-    for (const x of rows) {
-      if (x.m < 0.6) continue;
-      const who = String(x.ev.who || '');
-      if (who !== '主人' && who !== '小雅') continue;
-      const t = String(x.ev.text || '');
-      if (t.startsWith('［动作］') || t.includes('［动作］用了')) continue;
-      if (surfDay(x.ev.at) === today) continue;
-      const key = '事件:#' + x.n;
-      if (st.items[key]?.shown) continue;
-      return { layer: 2, kind: '旧事', key, ev: x.ev, m: x.m, q: d.w, n: d.n };
-    }
-    return null;
-  };
-
-  // 仲裁：C（有具体话题先第二层）+ B（连续 3 次走第一层 → 第 4 次强制第二层）
-  const con = ctx.recent ? surfDistill(c, ctx.recent) : null;
-  const hasTopic = con && con.n > 0 && con.n <= 200;
-  const force2 = (st.streak || 0) >= 3;
-
-  let pick = null, via = '';
-  // onlyRecentNoFallback（2026-11-24 修）：
-  //   他说话的时候，第二层想不起来就**闭嘴**，不退回第一层。
-  //   为什么：第一层是"我手上的事"（板子调优之类），跟他在说的事无关；
-  //   实测「今天下小雨了」会退回第一层、浮出"板子耳朵调优"——跑题。
-  if (hasTopic || force2) {
-    pick = layer2();
-    via = pick ? (force2 && !hasTopic ? 'B保底' : 'C话题:' + con.w) : '';
-    if (!pick && !ctx.onlyRecent) { pick = layer1(); via = via ? via + '→退回一层' : ''; }
-  } else if (ctx.onlyRecent) {
-    pick = null;                       // 他说话又没有具体话题 → 不给
-  } else {
-    pick = layer1() || layer2();
-  }
-  if (!pick) return null;
-  if (pick.layer === 1) st.streak = (st.streak || 0) + 1; else st.streak = 0;
-  pick.via = via;
-  return pick;
-}
+// surfacePick → ./lib/surface-pick.mjs（2026-12-18 搬出；deps 由 trySurface 递）
 
 // ★ 2026-12-13 W19 第一步：这条的东西接上「以前浮过几次」和「有没有专门回头写过」。
 //   为什么只做这两样：21 条历史浮现重放下来，大多数问题从来没有下游；
@@ -568,42 +441,7 @@ function kinExtra(pick) {
   } catch { return ''; }
 }
 
-function surfaceRender(pick) {
-  if (!pick) return null;
-  const MAX = 120;
-  if (pick.layer === 1) {
-    let t = pick.text;
-    if (pick.from) t += ' ｜ ' + pick.from;
-    if (t.length > MAX - 24) t = t.slice(0, MAX - 24) + '…';
-    if (pick.ageDays != null && pick.ageDays >= 2) t += '（挂了 ' + pick.ageDays + ' 天）';
-    let extra = '';
-    const stale = focusStaleDays();
-    if (stale !== null && stale >= 2) {
-      extra = '\n（短期专注 ' + stale + ' 天没动，手上那些还准吗）';
-    }
-    // ★ 2026-12-11：两条线各浮一条，第二条接在后面
-    if (pick.also) {
-      let t2 = pick.also.text;
-      if (pick.also.from) t2 += ' ｜ ' + pick.also.from;
-      if (t2.length > MAX - 24) t2 = t2.slice(0, MAX - 24) + '…';
-      if (pick.also.ageDays != null && pick.also.ageDays >= 2) t2 += '（挂了 ' + pick.also.ageDays + ' 天）';
-      extra += '\n\n另一条线上的｜来源：' + pick.also.kind + '\n' + t2;
-    }
-    return '<yearring-surface source="plugin:yearring" note="浮现：我自己此刻的状态，不是主人说的话，也不是我要说的话">'
-      + '\n来源：' + pick.kind
-      + (pick.via ? '（' + pick.via + '）' : '')
-      + '\n' + t + extra + kinExtra(pick)
-      + '\n</yearring-surface>';
-  }
-  const d = new Date(pick.ev.at);
-  let body = String(pick.ev.text || '').replace(/\s+/g, ' ').trim();
-  if (body.length > MAX - 34) body = body.slice(0, MAX - 34) + '…';
-  return '<yearring-surface source="plugin:yearring" note="浮现：从我这会儿在干的事里想起来的旧事，不是主人说的话">'
-    + '\n来源：旧事（「' + pick.q + '」）'
-    + '\n时间：' + (d.getMonth() + 1) + '-' + d.getDate() + '  ' + (pick.ev.who || '?')
-    + '\n原文：' + body
-    + '\n</yearring-surface>';
-}
+// surfaceRender → ./lib/surface-render.mjs（2026-12-18 搬出，逐字原样）
 
 export function apply(ctx, config) {
   ensureDir();
@@ -631,126 +469,7 @@ export function apply(ctx, config) {
 
   // ── 浮现的统一出口：挑一条 → 渲染 → 记账 → 返回要插的那条消息
   //   返回 null 表示"这次不给"。
-  async function trySurface(ctxInfo, head, tag, requireTopic, turn) {
-    const c = await getC();
-    if (!c) return null;
-    const st = surfLoad();
-
-    // ★ 浮现的节奏（2026-11-24 主人定，方案 B）
-    //   为什么：第一层有"每日一条"，第二层没有限制，结果连着四条消息浮了四次，
-    //   从"诶"变成了背景噪音。
-    //
-    //   规则：**最近 30 轮里最多浮 2 次**（滑动窗口）。
-    //   为什么不用"按重启清零"：那个"一轮对话"的含义很别扭（一次重启只浮 2 次），
-    //   而且长对话里前两次用完就一整天不吭声了。
-    //   滑动窗口不受重启影响，也不用记 lastTurn / 清零。
-    //
-    // ★ 2026-11-24 晚改：额度**分场合**算（主人定的）
-    //   以前所有场合共用一本账，结果"他说话"把额度用光了，
-    //   16:00 那次自由时间就被挡在门外（实测：那天 16:00 和 19:00 都没浮出来）。
-    //   可这两种场合根本不该抢：
-    //     他说话    要防吵 —— 额度该严
-    //     自由时间  一天就三四次，浮一次不算吵 —— 不用限
-    const ONLY_FOR_TALK = true;
-    const WINDOW = 30;
-    const MAX_IN_WINDOW = 2;
-    const MIN_GAP = 5;                 // 两次之间至少隔几轮（不然开头会连着冒两次）
-    if (typeof turn === 'number' && (!ONLY_FOR_TALK || requireTopic)) {
-      const recent = (st.surfTurns || []).filter((t) => typeof t === 'number' && turn - t < WINDOW && t <= turn + 1);
-      st.surfTurns = recent;
-      if (recent.length >= MAX_IN_WINDOW) {
-        log(head.concat(['（浮现：最近 ' + WINDOW + ' 轮已经浮了 ' + recent.length + ' 次，先歇）']).join(' '));
-        surfSave(st);
-        return null;
-      }
-      const last = recent.length ? Math.max(...recent) : null;
-      if (last !== null && turn - last < MIN_GAP) {
-        log(head.concat(['（浮现：距上次才 ' + (turn - last) + ' 轮，隔开 ' + MIN_GAP + ' 轮再说）']).join(' '));
-        surfSave(st);
-        return null;
-      }
-    }
-    // 今天已经给过了？——每日一条（第一层；第二层不受这条限制，它本来就是"想起来"）
-    const today = surfToday();
-    // 他说话的时候（requireTopic），只有"这句里有具体话题"才浮现。
-    //   不然闲聊一句「好，亲亲」也会浮出那条挂了三天的账本，很吵。
-    //   自由时间/门/心跳不受这条限制 —— 那些场合本来就是"没事找事想想"。
-    if (requireTopic) {
-      const con = ctxInfo.recent ? surfDistill(c, ctxInfo.recent) : null;
-      if (!con || !(con.n > 0 && con.n <= 200)) {
-        log(head.concat(['（浮现：他说话但没有具体话题，不浮）']).join(' '));
-        return null;
-      }
-    }
-    let pick = null;
-    try { pick = surfacePick(c, st, ctxInfo); } catch { pick = null; }
-    if (!pick) {
-      log(head.concat(['（浮现：不给）', tag || '']).filter(Boolean).join(' '));
-      return null;
-    }
-    // 2026-11-24 晚改：以前是"整个第一层一天只给一条"，太粗
-    //   —— 13:00 给了板子，16:00 和 19:00 就全被锁死了。
-    //   现在改成"**同一条**一天不重复提"（不同的事各提各的）。
-    if (pick.layer === 1 && st.items[pick.key] && st.items[pick.key].lastDay === today) {
-      log(head.concat(['（浮现：这条今天已经提过了）', pick.key]).join(' '));
-      return null;
-    }
-    const text = surfaceRender(pick);
-    if (!text) return null;
-
-    // 记账
-    if (pick.layer === 1) {
-        // ⚠️ 2026-11-25 修：以前没记"第一次浮出是哪天"，
-        //   休眠条件就退化成"创建至今 >= 3 天"——东西放三天，提一次就睡，
-        //   等于只提醒一次就不吵了。那不是设计要的。
-        //   设计：浮了 2 次、且【距第一次浮出】>= 3 天还没动 → 才睡。
-        // ★ 2026-12-11：两条线各浮一条，所以记账两次。
-        //   睡的条件也换了：原来是「手上的事 浮2次且过了3天」→ 永久 sleep；
-        //   模拟发现那样 180 天会永久沉掉 46 条心愿。现在改成「浮满 5 次 → 睡 30 天 → 回来」。
-        const bump = (it) => {
-          if (!it || !it.key) return;
-          const prev = st.items[it.key] || {};
-          st.items[it.key] = {
-            shown: (prev.shown || 0) + 1,
-            lastDay: today,
-            firstShown: prev.firstShown || (prev.lastDay || today),
-          };
-          if (st.items[it.key].shown >= 5 && !st.items[it.key].cool) {
-            st.items[it.key].cool = today;
-            log(head.concat(['（浮现：这条睡 30 天）', it.key]).join(' '));
-          }
-        };
-        bump(pick);
-        bump(pick.also);
-      st.lastKind = pick.kind;
-      st.lastDay = today;
-      st.todayCount = (st.todayCount || 0) + 1;
-    } else {
-      st.items[pick.key] = { shown: 1, lastDay: today };
-      st.lastKind = '旧事';
-    }
-    // ★ 2026-11-25 晚改（主人定）：**只有"他说话"这一本账**
-    //   以前所有场合都往 surfTurns 里写，结果心跳（每 1.5 小时一次，而且**每次重启也会触发一次**）
-    //   把额度吃光了 —— 实测今天 30 轮内攒到 8 次，他一说话就浮不出来。
-    //   心跳和自由时间本来就少，浮的还是"我自己此刻的状态"，不该跟他说话抢同一本账。
-    const ONLY_TALK_WRITES_WINDOW = true;
-    if (typeof turn === 'number' && (!ONLY_TALK_WRITES_WINDOW || requireTopic)) {
-      st.surfTurns = (st.surfTurns || []).filter((t) => typeof t === 'number' && turn - t < WINDOW);
-      st.surfTurns.push(turn);
-    }
-    surfSave(st);
-
-    const extra = {
-      role: 'user',
-      content: [{ type: 'text', text }],
-      source: { kind: 'plugin:yearring', form: 'surface' },
-      id: crypto.randomUUID(),
-    };
-    log(head.concat(['★浮现', '第' + pick.layer + '层', pick.kind,
-      pick.layer === 2 ? ('#' + pick.ev.n + ' m=' + pick.m.toFixed(2) + ' 「' + pick.q + '」') : pick.key,
-      pick.via ? ('via=' + pick.via) : '', 'id=' + extra.id.slice(0, 8)]).filter(Boolean).join(' '));
-    return extra;
-  }
+  // trySurface → ./lib/try-surface.mjs（2026-12-18 搬出；deps 见 surfaceDeps）
 
   // ══════════════════════════════════════════════════════════════
   //  念头浮现（2026-11-25 加，跟主人一起设计的）
@@ -1144,6 +863,15 @@ export function apply(ctx, config) {
     return null;
   }
 
+  const surfaceDeps = {
+    getC, log, surfLoad, surfSave, surfToday, surfDistill,
+    surfacePick: (c, st, ctxInfo) => surfacePick(c, st, ctxInfo, { surfReadOpen, surfReadWishes, surfToday, surfDay, surfDistill, roleOf: ROLE_OF, mem: MEM, home: HOME, buildPool: (o) => buildPool({ ...o, hb: path.join(os.homedir(), '.dsh', 'heartbeat-data') }) }),
+    surfaceRender: (pick) => surfaceRender(pick, { kinExtra, focusStaleDays, names: NAMES }),
+    makeMessage: (text) => ({ role: 'user', content: [{ type: 'text', text }], source: { kind: 'plugin:yearring', form: 'surface' }, id: crypto.randomUUID() }),
+  };
+
+  const recallDeps = { getC, log, trySurface, surfaceDeps, vecSearch, mem: MEM, maxChars: MAX_CHARS, useVector: USE_VECTOR, path, names: NAMES };
+
   const handler = async (decision, next) => {
     const out = await next();
 
@@ -1232,7 +960,7 @@ export function apply(ctx, config) {
           log(head.concat(['（不动）', sub || '', q0.slice(0, 30)]).filter(Boolean).join(' '));
           return out;
         }
-        const extra = await trySurface({ recent: '' }, head, '场合=' + sub, false, decision && decision.turn);
+        const extra = await trySurface({ recent: '' }, head, '场合=' + sub, false, decision && decision.turn, surfaceDeps);
         if (extra) return { ...out, messages: [...out.messages, extra] };
         return out;
       }
@@ -1240,134 +968,8 @@ export function apply(ctx, config) {
       const q = textOf(last).trim();
       if (!q) { log(head.concat(['（空话，不动）']).join(' ')); return out; }
 
-      // ② 这句话值不值得查记忆？两道口子开一道就行：
-      //    a) 含"回忆动作词"（记得/上次/之前/那天…）——说明在问过去
-      //    b) 含"很稀有"的具体词（索引里 <=100 条）——说明这句话有明确内容
-      // ★ 先摘掉引号里的内容再判断（"记得"被提到 ≠ 在回忆）
-      const qGate = stripQuoted(q);
-      const hitSignal = RECALL_WORDS.filter((w) => qGate.includes(w));
-
-      // ③ 检索
-      const c = await getC();
-      if (!c) { log(head.concat(['（检索核心不可用，不动）']).join(' ')); return out; }
-
-      const r = c.search(q, 5);
-      // 2026-11-23 晚定：**只在他明确在问过去时才给**。
-      // 试过"稀有词自动触发"，但 `几点`(53条) 和 `躺下`(62条) 在稀有度上分不开，
-      // 结果「现在几点了」也会捞出一条不相干的。宁可少给，不要给错。
-      const worth = hitSignal.length > 0;
-      if (!worth) {
-        // 他说话、但不是在问过去 —— 这正好是"浮现"的场合（炒饭那句就走这里）
-        const extra = await trySurface({ recent: q, onlyRecent: true }, head, '他说话-无信号', true, decision && decision.turn);
-        if (extra) return { ...out, messages: [...out.messages, extra] };
-        log(head.concat(['（不给 信号=-）', 'q=' + q.slice(0, 26)]).join(' '));
-        return out;
-      }
-
-      // ★ 策略（2026-11-23 晚定）：**字面优先，向量只兜底**。
-      //
-      //   为什么不是 RRF 投票：两条路吃的东西不一样——
-      //   字面吃【提炼后的具体词】("搬床")，向量吃【整句】("你还记得那天搬床的事吗")。
-      //   整句会被"记得…吗"这种问句形式带偏，向量第 1 名常常是"泛泛的问句"。
-      //   而 RRF 里向量权重 0.65 > 字面 0.35，于是**更差的输入赢了**——
-      //   实测：「你还记得那天搬床的事吗」本来字面对，加上向量反而换成了错的。
-      //
-      //   所以：字面能给出过门槛的结果，就用字面；字面一条都没有，才让向量上。
-      //   （这也顺带解决了速度：向量只在少数轮次才起。）
-
-      const litBest = (r.rows || [])[0] || null;
-      let pickN = null;          // 最终给哪一条
-      let pickM = null;          // 它的 m（向量来的就是 null）
-      let pickSrc = null;
-
-      if (litBest && litBest.m >= 0.6) {
-        pickN = litBest.n; pickM = litBest.m; pickSrc = '字面';
-      } else if (USE_VECTOR && r.why !== '没有具体的词') {
-        // 2026-11-24 改：兜底加一个前提——**字面必须"有具体的词"才允许兜底**。
-        //   为什么：「上次说给我买什么来着」字面一个具体词都没有（why='没有具体的词'），
-        //   却靠向量兜底给了一条不相干的（cos=0.694）。那种句子本来就没内容，兜什么都是猜。
-        //   回退：删掉 " && r.why !== '没有具体的词'"。
-        const pyPath = path.join(MEM, 'embed-venv', 'Scripts', 'python.exe');
-        const tVec = Date.now();
-        const vecHits = await vecSearch(q, pyPath, MEM, 10);
-        const vecMs0 = Date.now() - tVec;
-        const h = (vecHits || [])[0];
-        // 向量也要过门槛：cos 太低就不给（宁可给"没有"）
-        // 阈值 0.65 → 0.70：实测 0.694 那条是不相干的（"我是买回来吃的"）
-        if (h && h.cos >= 0.70) {
-          pickN = h.n; pickM = null; pickSrc = '向量(cos=' + h.cos.toFixed(3) + ' ' + vecMs0 + 'ms)';
-        }
-      }
-
-      const ev = pickN != null ? c.eventAt(pickN) : null;
-      if (!ev) {
-        log(head.concat(['（不给',
-          'minDf=' + (Number.isFinite(r.minDf) ? r.minDf : '-'),
-          '字面=' + (litBest ? litBest.m.toFixed(2) : '-'),
-          '）', 'q=' + q.slice(0, 24)]).join(' '));
-        return out;
-      }
-
-      // ④ 压成一行
-      let body = String(ev.text || '').replace(/\s+/g, ' ').trim();
-      if (body.length > MAX_CHARS) body = body.slice(0, MAX_CHARS) + '…';
-
-      // "找了哪儿"——这一行不含记忆内容，只说清它是怎么找到的。
-      // 有了它，「没有」和「没找到」我分得清；也看得出它有没有圈范围。
-      // （如故 D155 的做法；我们现在只能如实说"全库按词找"）
-      const litRank = (r.rows || []).findIndex((x) => x.n === pickN);
-      const scopeTxt = r.scope
-        ? '按「' + r.scope.label + '」缩到 ' + r.scope.after + '/' + r.scope.before + ' 条'
-        : '没圈时间/人';
-      const how = '（找了：' + ((r.words || []).join('/') || '（没有字面词）')
-        + ' · 来源=' + pickSrc
-        + (litRank >= 0 ? ' · 字面第' + (litRank + 1) : '')
-        + ' · ' + scopeTxt + '）';
-
-      // ★ 摊开那一段（2026-11-24）
-      //   什么时候摊开：候选很多（>100）时——那时候"挑一条"本来就不准。
-      //   摊开之后我能看出"是哪一次"，没有摊开我只能看到一条、判断不了。
-      //   代价：字数从 120 涨到 300 左右，所以只在候选多的时候做。
-      //   退路：segmentOf 返回 null 就退回只给一条。
-      let seg = null;
-      if (pickSrc === '字面' && (r.cand || 0) > 100) {
-        try { seg = c.segmentOf(pickN); } catch { seg = null; }
-      }
-
-      // 2026-11-24 改成"我能感知的那一层"的标记（设计稿 零之四）
-      //   为什么：原来的  〔年轮〕xx：yy（括号说明）  长得像一句**正常的对话**，
-      //   混在聊天里很容易被当成"有人在说话"。
-      //   改成带属性的标签 + 分字段（时间/谁/原文/找了），它读起来就是**一份记录**，不是一句话。
-      //   框架自己的注入就是 <system-reminder> 这种结构，我一看到就知道"这不是对话，是系统递的"。
-      //   回退：用 备份\yearring-plugin-标记前-<时间>\index.js 覆盖。
-      const head2 = '<yearring-memory source="plugin:yearring"'
-        + ' note="回忆素材：不是主人说的话，也不是你要说的话">';
-      const tail2 = '\n' + how + '\n</yearring-memory>';
-      const line = seg
-        ? head2
-          + '\n时间：' + whenWord(ev.at) + ' 前后（摊开了一段）'
-          + '\n那一段：'
-          + seg.text.split('\n').map((l) => '\n  ' + l).join('')
-          + '\n（这一段原文在那边，我只挑了 ' + seg.shown + ' 条）'
-          + tail2
-        : head2
-          + '\n时间：' + whenWord(ev.at)
-          + '\n谁：' + (ev.who || '?')
-          + '\n原文：' + body
-          + tail2;
-
-      const extra = {
-        role: 'user',
-        content: [{ type: 'text', text: line }],
-        source: { kind: 'plugin:yearring', form: 'snapshot' },
-        id: crypto.randomUUID(),
-      };
-
-      log(head.concat(['★递了', '#' + pickN, '来源=' + pickSrc, seg ? ('摊开' + seg.shown + '条') : '',
-        'm=' + (pickM === null ? '-' : pickM.toFixed(2)),
-        'id=' + extra.id.slice(0, 8)]).join(' '));
-
-      return { ...out, messages: [...out.messages, extra] };
+      // 回忆的闸与候选 → ./lib/recall.mjs（2026-12-18 搬出，行为不变）
+      return await recallForTurn(out, head, q, decision && decision.turn, recallDeps);
     } catch (e) {
       log(nowStamp() + ' ⚠️ 出错，原样放行：' + String(e && e.message).slice(0, 100));
       return out;

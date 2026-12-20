@@ -18,6 +18,7 @@ import os from 'node:os';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { loadNames } from './names.mjs';
 
 const NODE = process.execPath;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -28,6 +29,7 @@ function arg(k, d) { const i = process.argv.indexOf('--' + k); return i >= 0 && 
 
 const SESSION = arg('session');
 const ROOT = arg('root', path.join(HERE, 'data'));
+const NAMES = loadNames(ROOT);
 const DRY = process.argv.includes('--dry');
 
 if (!SESSION || !fs.existsSync(SESSION)) {
@@ -204,13 +206,13 @@ function main() {
     const text = c.filter((x) => x && x.type === 'text' && typeof x.text === 'string')
       .map((x) => x.text).join('\n').trim();
     if (text && !isNoise(text)) {
-      recs.push({ who: o.type === 'user/message' ? '主人' : '小雅', at, text });
+      recs.push({ who: o.type === 'user/message' ? NAMES.user : NAMES.assistant, role: o.type === 'user/message' ? 'user' : 'assistant', at, text });
     }
     // 动作（只在我这边）
     if (o.type === 'assistant/message') {
       for (const b of c) {
         const act = actionOf(b, b && b.id ? resultMap.get(b.id) : null);
-        if (act) recs.push({ who: '动作', at, text: act });
+        if (act) recs.push({ who: '动作', role: 'action', at, text: act });
       }
     }
   }

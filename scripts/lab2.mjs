@@ -311,7 +311,9 @@ function appendEvents(P, recs, session) {
     const who = r.who, text = String(r.text || '').trim();
     if (!who || !text) continue;
     n++;
-    buf.push(JSON.stringify({ n, at: r.at || new Date().toISOString(), who, text, prev, session }));
+    const rec = { n, at: r.at || new Date().toISOString(), who, text, prev, session };
+    if (r.role) rec.role = r.role;     // 2026-12-20: 新事件带 role（旧事件没有也能读）
+    buf.push(JSON.stringify(rec));
     prev = n;
   }
   if (buf.length) { ensure(P.root); fs.appendFileSync(P.events, buf.join('\n') + '\n'); }
@@ -340,7 +342,7 @@ function cmdIngest(argv) {
     const who = o.who || o.role;
     const text = String(o.text || o.content || '').trim();
     if (!who || !text || who === 'system' || who === 'tool') continue;
-    recs.push({ who, text, at: o.at });
+    recs.push({ who, text, at: o.at, role: o.role });
   }
   const added = appendEvents(P, recs, session);
   const r = rebuild(P);

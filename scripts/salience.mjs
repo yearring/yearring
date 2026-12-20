@@ -9,6 +9,8 @@
 //
 // 判据全部是规则，不调模型（宁少不多，宁可漏掉，不要把所有事都判成重要）。
 
+import { roleOf } from './names.mjs';
+
 const COMMIT = ['答应', '拉钩', '约好', '记住', '以后', '永远', '一直', '别忘', '说好', '保证'];
 const FIRST = ['第一次', '最后一次', '再也', '从此', '唯一'];
 const FEELING = ['怕', '哭', '舍不得', '心疼', '难过', '高兴', '开心', '生气', '难受'];
@@ -27,7 +29,7 @@ export function salienceOf(ev) {
   if (FEELING.some((w) => t.includes(w))) s += 0.5;
 
   // 他问的问题（他在关心 / 在确认）
-  if (ev.who === '主人' && /[？?]/.test(t)) s += 0.4;
+  if (roleOf(ev) === 'user' && /[？?]/.test(t)) s += 0.4;
 
   // 长度适中加一点（太短没信息，太长多半是报告）
   const len = t.length;
@@ -35,7 +37,7 @@ export function salienceOf(ev) {
   if (len > 600) s -= 0.6;
 
   // 动作记录几乎没有重要度（它们只是"用了什么工具"）
-  if (ev.who === '动作') s -= 0.5;
+  if (roleOf(ev) === 'action') s -= 0.5;
 
   // 归一化到 0~1（2.5 分以上封顶）
   return Math.max(0, Math.min(1, s / 2.5));

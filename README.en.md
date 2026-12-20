@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.4">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.5">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -123,6 +123,8 @@ Once installed, the next time you bring up an old story, it will be there.
 | `scripts/` | Engine: ingestion `sync-all`, indexing `mkfacets`, dictionary `findwords`/`mergedict`, vectors `updatevec.py` ... |
 | `安装说明.md` | Five-step installation guide (Windows + DSH, Chinese) |
 | `版本.txt` | Current version and build time |
+| `templates/` | Blank notebook templates: journal, wishes, to-read, pitfall notes, know-how… (see `templates\README.md`) |
+| `config.example.json` | Example for changing display names: `names.user` / `names.assistant` |
 
 ## Updates and feedback
 
@@ -132,7 +134,8 @@ Once installed, the next time you bring up an old story, it will be there.
 
 ### Optional companions
 
-- **Heartbeat** (so she may wake up on her own): `@kanadego/dsh-heartbeat` — see [`心跳.md`](心跳.md).
+- **Heartbeat** (so she may wake up on her own; **do not stack it if you already have your own heartbeat / scheduler**): `@kanadego/dsh-heartbeat` — see [`心跳.md`](心跳.md).
+- **Names**: defaults are 主人 / 小雅; set `names.user` / `names.assistant` in `%DSH_HOME%\yearring\config.json` to change them. Old events stay readable.
 - **Vectors** (search by meaning): see the vector section in [`安装说明.md`](安装说明.md).
 
 ## Authors
@@ -147,7 +150,7 @@ A small maker's note is in [`落款.md`](落款.md).
 
 ## Status
 
-- Version: `v0.1.4`
+- Version: `v0.1.5`
 - License: `MIT License`
 - Repository: `https://github.com/yearring/yearring`
 

@@ -88,6 +88,8 @@ export async function getCore(root) {
 
   const url = (name) => pathToFileURL(path.join(MEM_DIR, name)).href;
   const { decodeIndex } = await import(url('encode.mjs'));
+  const { loadNames, roleOf } = await import(url('names.mjs'));
+  const NAMES = loadNames(root);
   const { queryFacets, splitFacets } = await import(url('facets.mjs'));
   const segMod = await import(url('seg.mjs'));
   const { loadDict } = segMod;
@@ -186,7 +188,7 @@ export async function getCore(root) {
   function facetsOf(n, ev) {
     let v = _facetCache.get(n);
     if (v !== undefined) return v;
-    try { v = splitFacets(ev); } catch { v = []; }
+    try { v = splitFacets(ev, NAMES); } catch { v = []; }
     _facetCache.set(n, v);
     return v;
   }
@@ -312,7 +314,7 @@ export async function getCore(root) {
     //   变了就整份重读（一次 ~400ms），没变就一个字节都不动。
     //   这一行是"防读到旧内容"的唯一保障——不许删。
     reloadIfChanged();
-    let qf = queryFacets(query);
+    let qf = queryFacets(query, NAMES);
     // ★ 剔掉碎片块（自然问句的关键一步）
     qf = qf.filter(([k, v]) => keepFacet(k, v));
     // ★ 还要求至少一个"具体的词"——判断标准是数据，不是我拍脑袋：
@@ -545,7 +547,8 @@ export async function getCore(root) {
       if (t > hiT) break;
       if (t < loT) continue;
       const who = String(ev.who || '');
-      if (who !== '主人' && who !== '小雅') continue;
+      const role = roleOf(ev, NAMES);
+      if (role !== 'user' && role !== 'assistant') continue;
       let txt = String(ev.text || '').replace(/\s+/g, ' ').trim();
       if (!txt) continue;
       const sig = txt.slice(0, 60);

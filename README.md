@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.4">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.5">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -123,6 +123,8 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 | `scripts/` | 引擎：落库 `sync-all`、索引 `mkfacets`、词典 `findwords`/`mergedict`、向量 `updatevec.py` … |
 | `安装说明.md` | 五步装好（Windows + DSH） |
 | `版本.txt` | 当前版本与打包时间 |
+| `templates/` | 空白的「本子」模板：手帐、心愿、待看、踩过的坑、我会什么…（见 `templates\README.md`） |
+| `config.example.json` | 改称呼的示例：`names.user` / `names.assistant` |
 
 ## 更新与反馈
 
@@ -132,7 +134,8 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 ### 可选搭档
 
-- **心跳**（让她有机会自己醒来）：`@kanadego/dsh-heartbeat` —— 地址与装法见 [`心跳.md`](心跳.md)。
+- **心跳**（让她有机会自己醒来；**已经有自己的心跳 / 定时唤醒就别再叠加**）：`@kanadego/dsh-heartbeat` —— 地址与装法见 [`心跳.md`](心跳.md)。
+- **改称呼**：默认叫「主人 / 小雅」；在 `%DSH_HOME%\yearring\config.json` 的 `names.user` / `names.assistant` 改成你喜欢的。旧事件不受影响。
 - **向量**（按意思找）：见 [`安装说明.md`](安装说明.md) 的「打开向量」。
 
 ## 作者
@@ -147,7 +150,7 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 ## 状态
 
-- 当前版本：`v0.1.4`
+- 当前版本：`v0.1.5`
 - 开源协议：`MIT License`
 - 仓库地址：`https://github.com/yearring/yearring`
 

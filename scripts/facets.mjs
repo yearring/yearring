@@ -1,4 +1,5 @@
 import * as SEG from './seg.mjs';
+import { DEFAULT_NAMES } from './names.mjs';
 
 // facets.mjs —— 把一条事件拆成几块
 //
@@ -47,13 +48,16 @@ export function moodsOf(text) {
   return Object.entries(MOOD_WORDS).filter(([, ws]) => ws.some((w) => t.includes(w))).map(([k]) => k);
 }
 
-export function splitFacets(ev) {
+function allNames(names = DEFAULT_NAMES) {
+  return [...new Set([names.user, names.assistant, DEFAULT_NAMES.user, DEFAULT_NAMES.assistant].filter(Boolean))];
+}
+
+export function splitFacets(ev, names = DEFAULT_NAMES) {
   const out = [];
   const t = String(ev.text || '');
 
   out.push(['who', ev.who]);
-  if (t.includes('主人')) out.push(['who', '主人']);
-  if (t.includes('小雅')) out.push(['who', '小雅']);
+  for (const who of allNames(names)) if (t.includes(who)) out.push(['who', who]);
 
   out.push(['time', String(ev.at).slice(0, 10)]);
   for (const w of TIME_WORDS) if (t.includes(w)) out.push(['time', w]);
@@ -79,7 +83,7 @@ export function splitFacets(ev) {
 }
 
 // 查询那边：用分词（有词典就分词，没词典退化 2 字）
-export function queryFacets(q) {
+export function queryFacets(q, names = DEFAULT_NAMES) {
   const out = [];
   let words;
   if (SEG && SEG.loaded()) words = SEG.queryWords(q);
@@ -87,7 +91,7 @@ export function queryFacets(q) {
   for (const w of words) out.push(['topic', w]);
   for (const w of TIME_WORDS) if (String(q).includes(w)) out.push(['time', w]);
   for (const m of moodsOf(q)) out.push(['mood', m]);
-  for (const who of ['主人', '小雅']) if (String(q).includes(who)) out.push(['who', who]);
+  for (const who of allNames(names)) if (String(q).includes(who)) out.push(['who', who]);
   // 去掉重复的块
   const seen = new Set();
   return out.filter(([k, v]) => {

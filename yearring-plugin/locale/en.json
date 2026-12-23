@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Yearring",
-    "description": "Brings back what should surface before each turn. Stage one: an empty shell that registers nothing, used only to prove the package installs, starts, and uninstalls cleanly.",
+    "description": "Brings back what should surface before each turn. Includes a read-only Yearring status page for collected memories, index coverage, vectors, and last sync.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.6">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.7">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -30,6 +30,8 @@ AI 很会聊天，却总是失忆：新会话、换模型、上下文一满，�
 - 字面 + 向量双路召回，元讨论自动降权
 - **主动浮现**：不等 AI 去查，系统在合适的时机把旧事递回去
 - 数据全在本地；**仓库里没有任何私人记忆、词典或向量**——装完是一个空库，内容靠你自己用出来
+- **状态页**：装好重启后，DSH 的「对话 / 轨迹 / 上下文 …」那一排会多出一个只读的「年轮」页签，看已收录、可检索、等待索引、向量与最近同步。
+
 
 ---
 
@@ -150,7 +152,7 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 ## 状态
 
-- 当前版本：`v0.1.6`
+- 当前版本：`v0.1.7`
 - 开源协议：`MIT License`
 - 仓库地址：`https://github.com/yearring/yearring`
 

@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.6">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.7">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -30,6 +30,7 @@ Yearring isn't trying to build a bigger context window. It gives your AI compani
 - Lexical + vector retrieval, with meta-discussion automatically down-weighted
 - **Proactive surfacing**: it does not wait for the AI to search — it brings an old memory back at the right moment
 - All data stays local; **the repository contains no private memories, dictionaries or vectors** — you start with an empty store and fill it by using it
+- **Status page**: after install and restart, a read-only “Yearring” tab appears beside Conversation / Trajectory / Context, showing collected/searchable/pending counts, vector state and last sync.
 
 ---
 
@@ -150,7 +151,7 @@ A small maker's note is in [`落款.md`](落款.md).
 
 ## Status
 
-- Version: `v0.1.6`
+- Version: `v0.1.7`
 - License: `MIT License`
 - Repository: `https://github.com/yearring/yearring`
 

@@ -31,6 +31,7 @@ import { trySurface } from './lib/try-surface.mjs';
 import { recallForTurn } from './lib/recall.mjs';
 import { whenWord } from './lib/time-word.mjs';
 import { RECALL_WORDS, stripQuoted } from './lib/recall-words.mjs';
+import { registerStatusView } from './lib/status-view.mjs';
 
 // 本文件所在的目录（vecd.py 在这儿，不在 记忆v2 里）
 // 为什么要这个：vecSearch 的 dir 参数是 记忆v2（vecsearch.py 在那儿），
@@ -456,6 +457,10 @@ function kinExtra(pick) {
 export function apply(ctx, config) {
   ensureDir();
   if (config && config.root) ROOT = String(config.root);
+
+  // 2026-12-23：状态页随主插件走；webServer 可选，失败也绝不能影响回忆/浮现。
+  try { registerStatusView(ctx, () => ({ dataDir: ROOT, engineDir: MEM })); }
+  catch (e) { try { log(nowStamp() + ' ⚠️ 状态页挂载失败（不影响年轮）：' + String(e && e.message).slice(0, 100)); } catch { } }
 
   // 懒加载检索核心（第一次用付 250ms，之后免）
   // ★ W20 2026-12-15：不再自己缓存死——每次问 core.getCore(ROOT)；索引/词典文件变了它自己重建

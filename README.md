@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.5">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.6">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -42,7 +42,7 @@ AI 很会聊天，却总是失忆：新会话、换模型、上下文一满，�
 | **01 真相源** | 说过的每一句原话只追加、不删除，先全存再派生 | 原话永远在硬盘上 |
 | **02 五维书签** | 把原话拆成 `who / time / topic / mood / action` 五张书签 | 书签只是投影，可以随时删除、重建 |
 | **03 冷盘** | 时间久了分数衰减，退居幕后而不是删除；重要的话被**重要度地板**锁住 | 你以为忘了的，只是找不到了 |
-| **04 双路召回** | 字面抓精确名词，向量抓语义相近，`RRF` 融合；元讨论降权 `×0.15` | 该想起的，递回来 |
+| **04 召回** | 字面优先（最高分 ≥0.6 就采用）；字面不够、且有具体词时，才用向量兜底（cos ≥0.70）；不投票、不融合；元讨论降权 `×0.15` | 该想起的，递回来 |
 | **05 浮现注入** | AI 在做事的当口，年轮把该想起的旧事递回来——也翻翻手上的事、没勾掉的愿望、踩过的坑 | 该想起的，自己回来 |
 
 ## 架构：从一句原话，到一次浮现
@@ -51,7 +51,7 @@ AI 很会聊天，却总是失忆：新会话、换模型、上下文一满，�
 
 - **真相源**：`events.jsonl` 只追加，不删除。
 - **派生层**：五维书签、倒排索引与向量都由原话派生；原话永远在，索引和向量只是投影。
-- **召回层**：字面路 + 向量路双路召回，在 `RRF` 里融合；关于检索本身的测试日志等元讨论会被降权，不抢正文的风头。
+- **召回层**：字面优先、向量兜底（不是 RRF 投票）：字面最高分 ≥0.6 就采用；否则只在查询有具体词时看向量，cos ≥0.70 才给。关于检索本身的测试日志等元讨论会被降权 `×0.15`，不抢正文的风头。
 - **浮现层**：年轮在后台自动检索，把想起的旧话拍进 AI 的上下文 `<yearring-surface>` —— 不是等你问，而是它自己想起来。
 
 ## 一眼看到的效果
@@ -86,7 +86,7 @@ AI 很会聊天，却总是失忆：新会话、换模型、上下文一满，�
 前置条件：
 - Windows 10/11（目前只在 Windows 上测过）
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）
-- Node 18+（DSH 自带一个也行）
+- **Node 24（推荐）**（最低需 22.15 或 23.8，才有 `zlib.zstdDecompressSync`；DSH 自带一个也行）
 - Python 3.10+（**可选**，只做向量检索时才用）
 
 最简单三步（详细版见 [`安装说明.md`](安装说明.md)）：
@@ -129,7 +129,7 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 ## 更新与反馈
 
 - **查更新**：`node scripts\check-update.mjs`（日常同步每 24 小时也会顺手查一次）。它只读 GitHub 的公开 Release；网络不通会安静跳过，不影响年轮。有新版时才会提示。
-- **报个问题**：`node scripts\feedback.mjs` 会在你的桌面生成一份反馈包——只有版本、系统、数据文件在不在、最近错误摘要，**不带你的记忆原文**。先自己打开看一眼，再贴到 [GitHub Issues](https://github.com/yearring/yearring/issues) 或 B 站私信。
+- **报个问题**：`node scripts\feedback.mjs` 会在你的桌面生成一份反馈包——只有版本、系统、数据文件大小和错误/警告条数，**不导出日志原文、聊天正文、查询词或绝对路径**。先自己打开看一眼，再贴到 [GitHub Issues](https://github.com/yearring/yearring/issues) 或 B 站私信。
 - 请别在 Issue 里贴你的原话、人名这类隐私。作者的 GitHub Issues 每两三天看一次。
 
 ### 可选搭档
@@ -150,7 +150,7 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 ## 状态
 
-- 当前版本：`v0.1.5`
+- 当前版本：`v0.1.6`
 - 开源协议：`MIT License`
 - 仓库地址：`https://github.com/yearring/yearring`
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // findwords.mjs —— 从我们自己的语料里发现"词"
 //
 // 为什么不能只看频次：碎片「着我」DF=43 比真词「抱着」DF=17 还高。
@@ -18,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const MIN_COUNT = Number(arg('min-count', 3));
 const MIN_PMI = Number(arg('min-pmi', 3));
 const MIN_ENT = Number(arg('min-entropy', 0.8));

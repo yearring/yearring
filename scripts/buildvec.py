@@ -56,6 +56,19 @@ def main():
 
     print('要嵌入 %d 条' % len(ns))
     tok, sess, model = load()
+    if not ns:
+        # 2026-12-23：空库也要能建——写合法的 0 行向量与元数据，不能 np.vstack([]) 崩。
+        probe = encode(tok, sess, ['空库'], batch=1, max_len=128)
+        dim = int(probe.shape[1])
+        out_vec = os.path.join(args.root, 'vectors.f16')
+        np.zeros((0, dim), dtype=np.float16).tofile(out_vec)
+        with open(os.path.join(args.root, 'vectors.json'), 'w', encoding='utf-8') as f:
+            json.dump({'model': model, 'dim': dim, 'n': 0,
+                       'order': 'events.jsonl 行序（已跳过空 text）', 'ns': [],
+                       'built': time.strftime('%Y-%m-%dT%H:%M:%S')}, f, ensure_ascii=False)
+        print('完成：空库，0 条 × %d 维' % dim)
+        print('vectors.f16  0.0 MB')
+        return
     print('模型：' + model)
 
     t0 = time.time()

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // init.mjs —— 给「种」在别人家建一个空库（把抽屉给出去，不塞东西）
 // 用法：node init.mjs --data <数据目录>
 // 2026-12-14：空库启动第一步。只新建「缺的文件」，已有的一个字节都不动——所以可以重复跑。
@@ -7,7 +8,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const DATA = arg('data', path.join(os.homedir(), '.dsh', 'yearring', 'data'));
+const DATA = arg('data', defaultDataRoot());
 
 const seed = {
   'events.jsonl': '',

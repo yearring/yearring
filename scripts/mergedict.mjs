@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // mergedict.mjs —— 合并 jieba 常用词 + 我们自己语料里发现的词
 //
 // 自己发现的词给更高频次，让最长匹配优先选它
@@ -12,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 
 const merged = new Map();
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // 醒.mjs —— 年轮·种：醒来第一眼看什么（v0.1.4）
 //
 // 给你自己的心跳/早晨用：几天里新起的事、一直放在心上的事、眼前的几轮。
@@ -18,7 +19,7 @@ import { loadDict, segment } from './seg.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const DATA = arg('root', path.join(HERE, 'data'));
+const DATA = arg('root', defaultDataRoot());
 const DAYS = Number(arg('days', 7));
 const K = Number(arg('k', 5));
 

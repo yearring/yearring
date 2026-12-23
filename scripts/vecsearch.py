@@ -15,7 +15,11 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# 2026-12-23：和其它 py 用同一套引擎目录解析，别只认脚本自己的目录。
+_DSH_HOME = os.environ.get('DSH_HOME') or os.path.join(os.path.expanduser('~'), '.dsh')
+_legacy = os.path.join(_DSH_HOME, '小肥鱼', '记忆v2')
+_MEM_DIR = os.environ.get('YEARRING_ENGINE') or (_legacy if os.path.isdir(_legacy) else os.path.join(_DSH_HOME, 'yearring', 'scripts'))
+sys.path.insert(0, _MEM_DIR)
 from embed import load, encode   # noqa: E402
 
 import numpy as np
@@ -57,6 +61,9 @@ def main():
 
     sims = vecs @ qv                      # 余弦（两边都归一化过，点积就是余弦）
     k = min(args.top, len(sims))
+    if k <= 0:
+        print(json.dumps({'query': args.query, 'model': meta['model'], 'took_ms': round((time.time() - t0) * 1000), 'hits': []}, ensure_ascii=False))
+        return
     idx = np.argpartition(-sims, k - 1)[:k]
     idx = idx[np.argsort(-sims[idx])]
 

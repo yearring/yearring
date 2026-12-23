@@ -18,6 +18,7 @@ import crypto from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+if (typeof zlib.zstdDecompressSync !== 'function') throw new Error('当前 Node 没有 zlib.zstdDecompressSync：年轮需要 Node 22.15 或 23.8 起（推荐 Node 24）。请升级 Node 后再运行。');
 
 // 失败浮现的认坑/排版（2026-12-07 抽出来，为的是能单独喂样例测）
 import { parsePitfalls, findPitfall as pitFind, renderFailures as pitRender, renderFailsMulti as pitRenderMulti } from './fail-surface.mjs';
@@ -98,7 +99,15 @@ function kindOf(m) {
 function sceneOf(m, n) {
   if (!n) return '我在往下走';
   const k = kindOf(m);
-  if (k === 'user') { const s = sourceOf(m) || {}; return s.rpcId ? '他说话' : '插件递的(user)'; }
+  if (k === 'user') {
+    const s = sourceOf(m) || {};
+    if (s.rpcId) return '他说话';
+    // 2026-12-23：DSH SDK / 直接接入的真人消息可能没有 rpcId——不能一缺就当插件。
+    // 旧的自由时间/门通道确实也是 kind:'user'，靠这些明确标记保原判；其余按真人。
+    const tt = textOf(m).trimStart();
+    if (s.freeTime || /^（自由时间到了|^（没人叫你，也没人等你回话/.test(tt) || /^（门|门｜/.test(tt)) return '插件递的(user)';
+    return '他说话';
+  }
   if (k === 'heartbeat') return '心跳';
   if (k === 'schedule') return '定时提醒';
   if (k.startsWith('plugin:')) return '别的插件';
@@ -152,13 +161,14 @@ function vecdKill() {
 }
 try { process.on('exit', () => vecdKill()); } catch { }
 
-function vecdSpawn(pyPath, dir) {
-  // 先找插件自己的目录，再退回 dir（两个地方都找一遍，免得以后挪了文件又断）
+function vecdSpawn(pyPath, dataRoot, memDir) {
+  // 先找插件自己的目录，再退回 memDir（两个地方都找一遍，免得以后挪了文件又断）
   let script = path.join(SELF_DIR, 'vecd.py');
-  if (!fs.existsSync(script)) script = path.join(dir, 'vecd.py');
+  if (!fs.existsSync(script)) script = path.join(memDir || dataRoot, 'vecd.py');
   if (!fs.existsSync(script) || !fs.existsSync(pyPath)) return null;
   try {
-    const proc = spawn(pyPath, ['-X', 'utf8', script, '--root', path.join(dir, 'data')],
+    // 2026-12-23：--root 必须是数据根，不是 scripts 目录再拼 /data。
+    const proc = spawn(pyPath, ['-X', 'utf8', script, '--root', dataRoot],
       { stdio: ['pipe', 'pipe', 'ignore'] });   // stderr 丢掉：绝不能灌进 DSH
     const st = { proc, buf: '', waiters: [] };
     proc.on('error', () => { st.dead = true; });
@@ -205,12 +215,12 @@ function vecdAsk(st, query, top, timeoutMs) {
   });
 }
 
-async function vecSearch(query, pyPath, dir, top) {
+async function vecSearch(query, pyPath, dataRoot, top, memDir) {
   // ① 先试常驻
   if (VECD_DEAD < 3) {
-    const key = pyPath + '|' + dir;
+    const key = pyPath + '|' + dataRoot + '|' + (memDir || '');
     if (VECD_KEY !== key) { vecdKill(); VECD_KEY = key; }
-    if (!VECD) VECD = vecdSpawn(pyPath, dir);
+    if (!VECD) VECD = vecdSpawn(pyPath, dataRoot, memDir);
     if (VECD) {
       const hits = await vecdAsk(VECD, query, top);
       if (hits) { VECD_DEAD = 0; return hits; }
@@ -220,10 +230,10 @@ async function vecSearch(query, pyPath, dir, top) {
   }
   // ② 退回老路：每次起一次进程
   try {
-    const script = path.join(dir, 'vecsearch.py');
+    const script = path.join(memDir || dataRoot, 'vecsearch.py');
     if (!fs.existsSync(script) || !fs.existsSync(pyPath)) return null;
     const out = execFileSync(pyPath, ['-X', 'utf8', script,
-      '--root', path.join(dir, 'data'), '--query', query, '--top', String(top || 20)],
+      '--root', dataRoot, '--query', query, '--top', String(top || 20)],
       { encoding: 'utf8', timeout: 8000 });
     const j = JSON.parse(out);
     return Array.isArray(j.hits) ? j.hits : null;
@@ -870,7 +880,7 @@ export function apply(ctx, config) {
     makeMessage: (text) => ({ role: 'user', content: [{ type: 'text', text }], source: { kind: 'plugin:yearring', form: 'surface' }, id: crypto.randomUUID() }),
   };
 
-  const recallDeps = { getC, log, trySurface, surfaceDeps, vecSearch, mem: MEM, maxChars: MAX_CHARS, useVector: USE_VECTOR, path, names: NAMES };
+  const recallDeps = { getC, log, trySurface, surfaceDeps, vecSearch, mem: MEM, dataRoot: ROOT, maxChars: MAX_CHARS, useVector: USE_VECTOR, path, names: NAMES };
 
   const handler = async (decision, next) => {
     const out = await next();

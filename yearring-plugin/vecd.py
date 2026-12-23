@@ -80,6 +80,18 @@ def main():
     tok, sess, _ = load()
     ns = meta['ns']
 
+    # 2026-12-23：每次请求前 stat 向量文件；变了就重载，长期常驻不拿旧矩阵。
+    def _vsig():
+        out = []
+        for nm in ('vectors.f16', 'vectors.json'):
+            try:
+                st = os.stat(os.path.join(args.root, nm))
+                out.append((st.st_mtime_ns, st.st_size))
+            except OSError:
+                out.append(None)
+        return tuple(out)
+    vsig = _vsig()
+
     # 读线程：阻塞读 stdin，读到 EOF 就塞一个 None 告诉主线程"父进程关了"
     Q = queue.Queue()
 
@@ -114,6 +126,15 @@ def main():
 
         t0 = time.time()
         try:
+            nsig = _vsig()
+            if nsig != vsig:
+                try:
+                    vecs, meta = load_vectors(args.root)
+                    ns = meta['ns']
+                    vsig = _vsig()
+                except BaseException as e:
+                    say({'ok': False, 'error': '向量更新后重载失败：' + str(e)[:160]})
+                    continue
             req = json.loads(line)
             q = req.get('q') or ''
             top = int(req.get('top') or 20)
@@ -123,6 +144,9 @@ def main():
             qv = encode(tok, sess, [q], batch=1)[0]
             sims = vecs @ qv                 # 两边都归一化过，点积就是余弦
             k = min(top, len(sims))
+            if k <= 0:
+                say({'ok': True, 'took_ms': round((time.time() - t0) * 1000), 'hits': []})
+                continue
             idx = np.argpartition(-sims, k - 1)[:k]
             idx = idx[np.argsort(-sims[idx])]
             hits = [{'n': int(ns[i]), 'cos': round(float(sims[i]), 4)} for i in idx]

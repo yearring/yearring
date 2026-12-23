@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // check-update.mjs —— 年轮·种 的更新提示（「拉」，不推送，也不上报任何东西）
 //
 // 用法：
@@ -13,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const flag = (k) => process.argv.includes('--' + k);
-const ROOT = arg('root', path.join(HERE, '..', 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const EVERY = Number(arg('every-sec', '0')) || 0;
 const API = 'https://api.github.com/repos/yearring/yearring/releases/latest';
 const ISSUES = 'https://github.com/yearring/yearring/issues';

@@ -89,6 +89,16 @@ def main():
         print('全量重建 %d 条' % len(todo_ns))
 
     if not todo_texts:
+        if meta is None:
+            # 2026-12-23：空库也要建出合法的 0 行向量，别留下一个缺文件的状态。
+            tok, sess, model = load()
+            probe = encode(tok, sess, ['空库'], batch=1, max_len=128)
+            dim = int(probe.shape[1])
+            np.zeros((0, dim), dtype=np.float16).tofile(vec_path)
+            with open(meta_path, 'w', encoding='utf-8') as f:
+                json.dump({'model': model, 'dim': dim, 'n': 0,
+                           'order': 'events.jsonl 行序（已跳过空 text）', 'ns': [],
+                           'built': time.strftime('%Y-%m-%dT%H:%M:%S')}, f, ensure_ascii=False)
         print('没有要算的')
         return
 

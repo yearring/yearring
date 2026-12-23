@@ -57,7 +57,9 @@ export async function recallForTurn(out, head, q, turn, deps) {
         //   回退：删掉 " && r.why !== '没有具体的词'"。
         const pyPath = deps.path.join(deps.mem, 'embed-venv', 'Scripts', 'python.exe');
         const tVec = Date.now();
-        const vecHits = await deps.vecSearch(q, pyPath, MEM, 10);
+        // 2026-12-23：MEM 是拆分时没带进来的变量；并且数据根不能再拿 scripts 目录拼。
+        const dataRoot = deps.dataRoot || deps.mem;
+        const vecHits = await deps.vecSearch(q, pyPath, dataRoot, 10, deps.mem);
         const vecMs0 = Date.now() - tVec;
         const h = (vecHits || [])[0];
         // 向量也要过门槛：cos 太低就不给（宁可给"没有"）

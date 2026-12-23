@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // sync.mjs —— 增量抽取：从会话文件把"话"和"动作"抽出来，喂给 lab2
 //
 // 增量靠两样记在 offsets.json：
@@ -20,6 +21,11 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { loadNames } from './names.mjs';
 
+if (typeof zlib.zstdDecompressSync !== 'function') {
+  console.error('✗ 当前 Node 没有 zlib.zstdDecompressSync：年轮需要 Node 22.15 或 23.8 起（推荐 Node 24）。请升级 Node 后再运行。');
+  process.exit(2);
+}
+
 const NODE = process.execPath;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LAB = path.join(HERE, 'lab2.mjs');
@@ -28,7 +34,7 @@ const MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd]);
 function arg(k, d) { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; }
 
 const SESSION = arg('session');
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const NAMES = loadNames(ROOT);
 const DRY = process.argv.includes('--dry');
 
@@ -36,6 +42,9 @@ if (!SESSION || !fs.existsSync(SESSION)) {
   console.error('用法：node sync.mjs --session <会话.v4.jsonl.zstd> [--root dir] [--dry]');
   process.exit(2);
 }
+
+// 2026-12-23：真实会话身份（DSH 的会话目录名就是 session id）
+const SESSION_ID = path.basename(path.dirname(SESSION));
 
 const OFFS = path.join(ROOT, 'offsets.json');
 const loadOffsets = () => { try { return JSON.parse(fs.readFileSync(OFFS, 'utf8')); } catch { return {}; } };
@@ -60,9 +69,12 @@ function decompressFrom(file, startByte) {
       chunks.push(zlib.zstdDecompressSync(raw.subarray(p, end)));
       frames++;
       p = end;
-    } catch {
-      // 尾部可能还没写完，停在这里，下次再来
-      break;
+    } catch (e) {
+      // 2026-12-23：只有“数据还没写完”才停尾；损坏/格式错要报出来，不能当正常结束。
+      const code = String(e && e.code || '');
+      const msg = String(e && e.message || e);
+      if (code === 'Z_BUF_ERROR' || /unexpected end of file/i.test(msg)) break;
+      return { buf: Buffer.concat(chunks), endByte: p, frames, error: { code, message: msg } };
     }
   }
   return { buf: Buffer.concat(chunks), endByte: p, frames };
@@ -73,7 +85,8 @@ const NOISE = ['<system-reminder', '<available_skills>', '<hindsight', 'Instruct
   'This is an automatically generated checkpoint', 'Tokens prefixed with @ are paths', '<!--'];
 const isNoise = (t) => {
   const s = t.trimStart();
-  return s.length < 2 || NOISE.some((m) => s.startsWith(m)) || (s.startsWith('<') && s.length > 200);
+  // 2026-12-23：只拒空文本；“好”“嗯”也是原话。
+  return s.trim().length === 0 || NOISE.some((m) => s.startsWith(m)) || (s.startsWith('<') && s.length > 200);
 };
 
 function contentOf(o) {
@@ -163,6 +176,10 @@ function main() {
 
   const r = decompressFrom(SESSION, prev.byteOffset);
   console.log(`本次新解压 ${r.frames} 帧，${(r.buf.length / 1048576).toFixed(2)} MB`);
+  if (r.error) {
+    console.error('❌ 解压失败（帧损坏或格式不对，不是尾帧待完成）：' + (r.error.code ? r.error.code + ' ' : '') + r.error.message);
+    process.exit(1);
+  }
 
   if (!r.buf.length) {
     console.log('没有新内容。');
@@ -199,20 +216,25 @@ function main() {
     if (o.type !== 'user/message' && o.type !== 'assistant/message') continue;
 
     const at = new Date(o.time || Date.now()).toISOString();
+    const src = (o.data && o.data.source) || (o.data && o.data.message && o.data.message.source) || null;
+    const sourceKind = src && typeof src.kind === 'string' ? src.kind : 'unknown';
+    // 2026-12-23：user/message 也会承载插件/心跳/runtime-context 的自动注入。
+    // 只有真人的 source.kind === 'user' 才是用户原话；其余不往原话库里写。
+    if (o.type === 'user/message' && sourceKind !== 'user') continue;
     const c = contentOf(o);
     if (!Array.isArray(c)) continue;
 
     // 话
     const text = c.filter((x) => x && x.type === 'text' && typeof x.text === 'string')
-      .map((x) => x.text).join('\n').trim();
-    if (text && !isNoise(text)) {
-      recs.push({ who: o.type === 'user/message' ? NAMES.user : NAMES.assistant, role: o.type === 'user/message' ? 'user' : 'assistant', at, text });
+      .map((x) => x.text).join('\n'); // 2026-12-23：原话不 trim，首尾空白也要留着；下一行只拿 trim 判空。
+    if (text.trim() && !isNoise(text)) {
+      recs.push({ who: o.type === 'user/message' ? NAMES.user : NAMES.assistant, role: o.type === 'user/message' ? 'user' : 'assistant', at, text, sourceKind, seq: typeof o.seq === 'number' ? o.seq : undefined });
     }
     // 动作（只在我这边）
     if (o.type === 'assistant/message') {
       for (const b of c) {
         const act = actionOf(b, b && b.id ? resultMap.get(b.id) : null);
-        if (act) recs.push({ who: '动作', role: 'action', at, text: act });
+        if (act) recs.push({ who: '动作', role: 'action', at, text: act, sourceKind: sourceKind === 'unknown' ? 'assistant' : sourceKind, seq: typeof o.seq === 'number' ? o.seq : undefined });
       }
     }
   }
@@ -232,7 +254,7 @@ function main() {
 
   const tmp = path.join(os.tmpdir(), 'sync-' + Date.now() + '.jsonl');
   fs.writeFileSync(tmp, recs.map((x) => JSON.stringify(x)).join('\n') + '\n');
-  const out = execFileSync(NODE, [LAB, 'ingest', '--file', tmp, '--session', 'sync', '--root', ROOT],
+  const out = execFileSync(NODE, [LAB, 'ingest', '--file', tmp, '--session', SESSION_ID, '--root', ROOT],
     { encoding: 'utf8', windowsHide: true });
   console.log(out.trim());
   fs.unlinkSync(tmp);

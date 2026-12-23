@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // recall4.mjs —— 字面 + 向量，两条路融合（试验版）
 //
 // 为什么要两条路：
@@ -23,7 +24,7 @@ import { technessOf, isWorkQuery } from './techness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const QUERY = arg('query', '');
 const K = Number(arg('k', 5));
 const VEC_TOP = Number(arg('vec-top', 300));
@@ -49,9 +50,9 @@ try {
   if (Array.isArray(raw)) npos = raw;
   else {
     for (const k of ['list', 'offsets', 'npos', 'data', 'pos']) {
-      if (Array.isArray(raw[k]) && raw[k].length > 10) { npos = raw[k]; break; }
+      if (Array.isArray(raw[k]))  { npos = raw[k]; break; }
     }
-    if (!npos.length) for (const v of Object.values(raw)) if (Array.isArray(v) && v.length > 10) { npos = v; break; }
+    if (!npos.length) for (const v of Object.values(raw)) if (Array.isArray(v))  { npos = v; break; }
   }
 } catch { }
 const fd = fs.openSync(path.join(ROOT, 'events.jsonl'), 'r');

@@ -128,7 +128,7 @@ export async function getCore(root) {
     const raw = JSON.parse(read(root, 'npos.json') || '[]');
     if (Array.isArray(raw)) npos = raw;
     else for (const k of ['list', 'offsets', 'npos', 'data', 'pos']) {
-      if (Array.isArray(raw[k]) && raw[k].length > 10) { npos = raw[k]; break; }
+      if (Array.isArray(raw[k]))  { npos = raw[k]; break; }
     }
   } catch { }
 
@@ -379,6 +379,22 @@ export async function getCore(root) {
       if (allowed.size) for (const n of [...hit.keys()]) if (!allowed.has(n)) hit.delete(n);
     }
 
+    // 2026-12-23：日期范围先于评分/截 800——先圈范围，再在范围内打分。
+    const dr = dateRangeOf(query);
+    let rangeBefore = null, rangeAfter = null;
+    if (dr) {
+      const dayStart = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+      const fromMs = dayStart(dr.from);
+      const toMs = dayStart(dr.to) + 86400000;
+      rangeBefore = hit.size;
+      for (const n of [...hit.keys()]) {
+        const e = eventAt(n);
+        const tt = e ? Date.parse(e.at || '') : NaN;
+        if (!Number.isFinite(tt) || tt < fromMs || tt >= toMs) hit.delete(n);
+      }
+      rangeAfter = hit.size;
+    }
+
     const wOf = (k, v) => (KIND_W[k] || 0.5) * (v && v.length >= 3 ? (1 + 0.3 * (v.length - 2)) : 1);
     const mMax = qf.reduce((a, [k, v]) => a + wOf(k, v), 0) || 1;
 
@@ -466,22 +482,10 @@ export async function getCore(root) {
 
     rows.sort((a, b) => (b.W - a.W) || (a.n - b.n));
 
-    // ★ 圈范围的第一刀：查询里有明确日期词，就只留那段时间里的事
-    //   （如故 D153 的三轴：时间 ∩ 人 ∩ 场合。我们先只做时间这一轴）
-    // 2026-11-24 打开：根因已查到（不是圈范围的错，是粗排把准的挤掉了，见上面 PRE_TOP）。
-    //   回退：把 true 改回 false。
-    const USE_SCOPE = true;
-    const dr = USE_SCOPE ? dateRangeOf(query) : null;
+    // 2026-12-23：日期范围已在打分前应用到 hit 上；这里只留 scope 计数。
     let scope = null;
-    let finalRows = rows;
-    if (dr) {
-      const inRange = rows.filter((x) => {
-        const d = String(x.ev.at || '').slice(0, 10);
-        return d >= dr.from && d <= dr.to;
-      });
-      scope = { label: dr.label, from: dr.from, to: dr.to, before: rows.length, after: inRange.length };
-      finalRows = inRange;
-    }
+    const finalRows = rows;
+    if (dr) scope = { label: dr.label, from: dr.from, to: dr.to, before: rangeBefore, after: rangeAfter };
 
     CORE = CORE || {};
     // minDf：这一个查询里"最稀有的那个具体词"在多少条事件里出现过。
@@ -542,6 +546,8 @@ export async function getCore(root) {
     for (let n = from; n <= TOTAL; n++) {
       const ev = eventAt(n);
       if (!ev) continue;
+      // 2026-12-23：展开前后文只取同一会话；老记录没有真实来源就不靠猜来串门。
+      if (anchor.session && ev.session !== anchor.session) continue;
       const t = Date.parse(ev.at);
       if (!Number.isFinite(t)) continue;
       if (t > hiT) break;

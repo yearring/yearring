@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.5">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.6">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -42,7 +42,7 @@ Yearring isn't trying to build a bigger context window. It gives your AI compani
 | **01 Truth source** | Every original line is appended, never deleted — store everything first, derive later | The original stays on disk forever |
 | **02 5D bookmarks** | Splits each line into five bookmarks: `who / time / topic / mood / action` | Bookmarks are just projections — delete and rebuild them anytime |
 | **03 Cold tray** | Scores decay over time and drift backstage, not deleted; important lines are held by an **importance floor** | What you thought you forgot is only out of reach |
-| **04 Dual-path recall** | Lexical path catches exact nouns, vector path catches similar meaning, fused with `RRF`; meta-discussion is down-weighted `×0.15` | The right memory comes back |
+| **04 Recall** | Lexical first (use it when the top literal score is ≥0.6); vector only as fallback when the literal path has a specific word and a hit has cos ≥0.70; no voting, no fusion; meta-discussion down-weighted `×0.15` | The right memory comes back |
 | **05 Surfacing** | While the AI is in the middle of something, Yearring surfaces the memories that should come up — along with open tasks, unticked wishes, and past pitfalls | It comes back on its own |
 
 ## Architecture: from one line to a moment of surfacing
@@ -51,7 +51,7 @@ Yearring isn't trying to build a bigger context window. It gives your AI compani
 
 - **Truth source**: `events.jsonl` is append-only and never deletes.
 - **Derived layer**: 5D bookmarks, inverted indexes, and vectors are all derived from the original lines; the originals always remain, while indexes and vectors are just projections.
-- **Recall layer**: lexical and vector paths recall in parallel and fuse in `RRF`; meta-discussion such as test logs about retrieval itself is down-weighted so it never steals the spotlight from actual memories.
+- **Recall layer**: lexical first, vector as fallback (not RRF voting): a top literal score ≥0.6 is used directly; otherwise vectors are consulted only when the query has a specific word, and only a cos ≥0.70 hit counts. Meta-discussion such as test logs about retrieval itself is down-weighted `×0.15` so it never steals the spotlight from actual memories.
 - **Surfacing layer**: Yearring searches in the background and drops recalled lines into the AI's context as `<yearring-surface>` — not waiting for you to ask, but remembering on its own.
 
 ## What it looks like
@@ -86,7 +86,7 @@ Original: ... (the exact words from back then, nothing removed)
 Prerequisites:
 - Windows 10/11 (only tested on Windows so far)
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)
-- Node 18+ (one bundled with DSH works too)
+- **Node 24 (recommended)** (minimum 22.15 or 23.8 for `zlib.zstdDecompressSync`; the one bundled with DSH works too)
 - Python 3.10+ (**optional**; only needed for vector search)
 
 The simplest three steps (for details see [`安装说明.md`](安装说明.md), Chinese only):
@@ -129,7 +129,7 @@ Once installed, the next time you bring up an old story, it will be there.
 ## Updates and feedback
 
 - **Check for updates**: `node scripts\check-update.mjs` (the daily sync also checks once every 24 hours). It only reads the public GitHub Release; if the network is down it stays silent and never affects Yearring.
-- **Report a problem**: `node scripts\feedback.mjs` writes a feedback bundle to your desktop — version, OS, whether the data files exist, and recent error summaries, **without your memory text**. Read it yourself first, then post to [GitHub Issues](https://github.com/yearring/yearring/issues) or DM on Bilibili.
+- **Report a problem**: `node scripts\feedback.mjs` writes a feedback bundle to your desktop — version, OS, data-file sizes, and error/warning counts only, **with no log text, chat text, query words, or absolute paths**. Read it yourself first, then post to [GitHub Issues](https://github.com/yearring/yearring/issues) or DM on Bilibili.
 - Please do not paste private original lines or names into an issue. Issues are checked every two or three days.
 
 ### Optional companions
@@ -150,7 +150,7 @@ A small maker's note is in [`落款.md`](落款.md).
 
 ## Status
 
-- Version: `v0.1.5`
+- Version: `v0.1.6`
 - License: `MIT License`
 - Repository: `https://github.com/yearring/yearring`
 

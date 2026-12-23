@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // decay-apply.mjs —— 把「衰减 + 重要度」真的接进排序（2026-12-18，v0.1.4）
 //
 // 以前 decay2.mjs / salience.mjs 只是躺在包里：没有任何代码 import 它们。
@@ -21,7 +22,7 @@ import { salienceOf } from './salience.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const flag = (k) => process.argv.includes('--' + k);
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const DRY = flag('dry');
 const NOW = arg('now', '') ? Date.parse(arg('now')) : Date.now();
 const EVENTS = path.join(ROOT, 'events.jsonl');

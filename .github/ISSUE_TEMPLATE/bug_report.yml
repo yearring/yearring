@@ -7,8 +7,8 @@ body:
     attributes:
       value: |
         谢谢你来报！**不要在 Issue 里贴聊天原文、人名或任何隐私。**
-        先在终端跑 `node scripts\feedback.mjs`，它会生成一份不含记忆原文的反馈包；
-        自己看一眼再贴上来。敏感的事请走 B 站私信。
+        先在终端跑 `node scripts\feedback.mjs`，它会生成一份只含固定字段和错误条数的反馈包，
+        不含日志原文、聊天正文或绝对路径；自己看一眼再贴上来。敏感的事请走 B 站私信。
   - type: textarea
     id: what
     attributes:
@@ -30,7 +30,7 @@ body:
     id: feedback
     attributes:
       label: 反馈包
-      description: feedback.mjs 生成的文本（已去掉正文），贴在这里
+      description: feedback.mjs 生成的白名单文本（只有版本、系统、文件大小与错误条数），贴在这里
       render: text
   - type: checkboxes
     id: privacy

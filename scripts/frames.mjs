@@ -2,6 +2,7 @@
 // zstd 帧头固定是 28 B5 2F FD
 import fs from 'node:fs';
 import zlib from 'node:zlib';
+if (typeof zlib.zstdDecompressSync !== 'function') throw new Error('当前 Node 没有 zlib.zstdDecompressSync：年轮需要 Node 22.15 或 23.8 起（推荐 Node 24）。请升级 Node 后再运行。');
 
 export function decompressFrames(file) {
   const raw = fs.readFileSync(file);

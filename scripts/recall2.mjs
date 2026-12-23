@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // recall2.mjs —— 新排序：W = 0.6m + 0.25s' + 0.15r
 //
 //   m  匹配分：查询拆成 facet，撞上候选的哪些块（人 1.2 / 话题 1.0 / 时间 0.8 / 情绪 0.5）
@@ -21,7 +22,7 @@ import { loadDict } from './seg.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const QUERY = arg('query', '');
 const K = Number(arg('k', 5));
 const FULL = arg('full', '') === '1';
@@ -47,11 +48,11 @@ try {
   else {
     // 认键名太脆，直接找"第一个长度够大的数组"
     for (const k of ['list', 'offsets', 'npos', 'data', 'pos']) {
-      if (Array.isArray(raw[k]) && raw[k].length > 10) { npos = raw[k]; break; }
+      if (Array.isArray(raw[k]))  { npos = raw[k]; break; }
     }
     if (!npos.length) {
       for (const v of Object.values(raw)) {
-        if (Array.isArray(v) && v.length > 10) { npos = v; break; }
+        if (Array.isArray(v))  { npos = v; break; }
       }
     }
   }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // mem-lab2 · 记忆实验 v2（0 依赖，纯 Node）
 //
 // 三层：
@@ -24,7 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 function pathsOf(argv) {
   const i = argv.indexOf('--root');
-  const root = i >= 0 && argv[i + 1] ? argv[i + 1] : path.join(HERE, 'data');
+  const root = i >= 0 && argv[i + 1] ? argv[i + 1] : defaultDataRoot();
   return {
     root,
     events: path.join(root, 'events.jsonl'),
@@ -306,13 +307,22 @@ function appendEvents(P, recs, session) {
   let n = 0;
   for (const e of evs) { const v = e.n || 0; if (v > n) n = v; }
   let prev = evs.length ? evs[evs.length - 1].n : null;
+  // 2026-12-23：同一来源（session+seq+role+text）只入一次；重试/断点恢复不重复入库。
+  // 必须带 text：同一条 assistant message 可能含多条动作。旧记录没 seq，不参与判重。
+  const seen = new Set();
+  for (const e of evs) if (e.session !== undefined && Number.isFinite(e.seq) && e.role) seen.add(JSON.stringify([e.session, e.seq, e.role, e.text]));
   const buf = [];
   for (const r of recs) {
-    const who = r.who, text = String(r.text || '').trim();
-    if (!who || !text) continue;
+    const who = r.who, text = String(r.text ?? ''); // 2026-12-23：原文不 trim（判空用 text.trim）
+    if (!who || !text.trim()) continue;
+    const dkey = Number.isFinite(r.seq) ? JSON.stringify([session, r.seq, r.role || '', text]) : null;
+    if (dkey && seen.has(dkey)) continue;
     n++;
     const rec = { n, at: r.at || new Date().toISOString(), who, text, prev, session };
     if (r.role) rec.role = r.role;     // 2026-12-20: 新事件带 role（旧事件没有也能读）
+    if (r.sourceKind) rec.sourceKind = r.sourceKind; // 2026-12-23: 谁说的（user / plugin:yearring / heartbeat / ...）
+    if (typeof r.seq === 'number') rec.seq = r.seq; // 2026-12-23: 宿主原事件序号，便于回到原文
+    if (dkey) seen.add(dkey);
     buf.push(JSON.stringify(rec));
     prev = n;
   }
@@ -340,9 +350,9 @@ function cmdIngest(argv) {
     let o;
     try { o = JSON.parse(line); } catch { continue; }
     const who = o.who || o.role;
-    const text = String(o.text || o.content || '').trim();
-    if (!who || !text || who === 'system' || who === 'tool') continue;
-    recs.push({ who, text, at: o.at, role: o.role });
+    const text = o.text !== undefined ? String(o.text) : String(o.content || ''); // 2026-12-23：原文不 trim
+    if (!who || !text.trim() || who === 'system' || who === 'tool') continue;
+    recs.push({ who, text, at: o.at, role: o.role, sourceKind: o.sourceKind, seq: o.seq }); // 2026-12-23: 别在 ingest 门口丢掉来源与原始序号
   }
   const added = appendEvents(P, recs, session);
   const r = rebuild(P);

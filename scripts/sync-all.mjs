@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // sync-all.mjs —— 一次跑完：扫所有会话 → 增量落库 → （到点才）重建索引 → 补向量
 //
 // 设计要点：
@@ -24,7 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const flag = (k) => process.argv.includes('--' + k);
 
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const SESSIONS = arg('sessions', path.join(os.homedir(), '.dsh', 'sessions'));
 const INDEX_EVERY = Number(arg('index-every-sec', 7200));      // 2 小时
 const DICT_EVERY = Number(arg('dict-every-sec', 72000));       // 词典：20 小时（一天一次；错过的那天开机后会补）
@@ -170,7 +171,17 @@ function main() {
     // ── ③ 索引/向量：到点才建
     const lastIndex = state.lastIndexAt ? Date.parse(state.lastIndexAt) : 0;
     const sinceIndex = (Date.now() - lastIndex) / 1000;
-    const needIndex = totalNew > 0 && sinceIndex >= INDEX_EVERY;
+    // 2026-12-23：到点不只认“本轮新增”——上一轮漏下的积压，在没有新消息时也要补建。
+    let indexBacklog = false;
+    if (sinceIndex >= INDEX_EVERY && totalNew === 0) {
+      try {
+        const evCount = fs.readFileSync(path.join(ROOT, 'events.jsonl'), 'utf8').split('\n').filter((x) => x.trim()).length;
+        let idxCount = null;
+        try { idxCount = JSON.parse(fs.readFileSync(path.join(ROOT, 'facetindex.meta.json'), 'utf8')).events; } catch { }
+        indexBacklog = evCount > 0 && (typeof idxCount !== 'number' || idxCount < evCount);
+      } catch { indexBacklog = false; }
+    }
+    const needIndex = sinceIndex >= INDEX_EVERY && (totalNew > 0 || indexBacklog);
 
     if (DRY) {
       say('（dry）索引：' + (needIndex ? '会重建' : '跳过') + '（距上次 ' + Math.round(sinceIndex) + ' 秒，阈值 ' + INDEX_EVERY + '）');
@@ -199,7 +210,7 @@ function main() {
         failures++;
         say('  ❌ 索引/向量失败：' + String(e.message).slice(0, 120));
       }
-    } else if (totalNew > 0) {
+    } else if (totalNew > 0 || indexBacklog) {
       say('索引先不建（距上次 ' + Math.round(sinceIndex) + ' 秒 < ' + INDEX_EVERY + '），等下次到点');
     }
 

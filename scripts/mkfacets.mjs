@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { defaultDataRoot } from './paths.mjs';
 // mkfacets.mjs —— 把每条事件拆成几块（facet），但只留索引，不留块本身
 //
 // 拆的种类：
@@ -23,7 +24,7 @@ import { loadDict } from './seg.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-const ROOT = arg('root', path.join(HERE, 'data'));
+const ROOT = arg('root', defaultDataRoot());
 const NAMES = loadNames(ROOT);
 
 // 先加载词典（索引和查询用同一套分词）

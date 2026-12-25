@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.7">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.8">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -145,13 +145,19 @@ Once installed, the next time you bring up an old story, it will be there.
 
 A small maker's note is in [`落款.md`](落款.md).
 
+## Signature and public-key fingerprint
+
+- Official public-key fingerprint (SHA-256, SPKI DER): `4de3d55f4795b79a71e1f92cbe0dd5012decb5a66e8aa4834c420162fa4aec76`
+- See [VERIFY.md](VERIFY.md) for the full verification steps, [AUTHORS.md](AUTHORS.md) for authors, and [SECURITY.md](SECURITY.md) for security reports.
+- **A valid signature only proves that the files match this public key.** Independently confirm the fingerprint through a separate trusted channel to confirm it belongs to the Yearring publisher. A GitHub verification badge or UI icon is not by itself identity authentication.
+
 ## License
 
 [MIT](LICENSE)
 
 ## Status
 
-- Version: `v0.1.7`
+- Version: `v0.1.8`
 - License: `MIT License`
 - Repository: `https://github.com/yearring/yearring`
 

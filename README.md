@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.7">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.8">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -146,13 +146,19 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 写了一张小小的落款，在 [`落款.md`](落款.md)。
 
+## 验签与官方公钥指纹
+
+- 官方公钥指纹（SHA-256，SPKI DER）：`4de3d55f4795b79a71e1f92cbe0dd5012decb5a66e8aa4834c420162fa4aec76`
+- 完整验签步骤见 [VERIFY.md](VERIFY.md)；作者与贡献者见 [AUTHORS.md](AUTHORS.md)；安全反馈见 [SECURITY.md](SECURITY.md)。
+- **验签只证明文件与这把公钥匹配。** 请另从独立可信渠道核对指纹，才能确认它属于年轮官方发布者；GitHub 的验证状态或界面图标本身不等于身份认证。
+
 ## License
 
 [MIT](LICENSE)
 
 ## 状态
 
-- 当前版本：`v0.1.7`
+- 当前版本：`v0.1.8`
 - 开源协议：`MIT License`
 - 仓库地址：`https://github.com/yearring/yearring`
 

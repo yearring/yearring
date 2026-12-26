@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.8">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.9">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -108,6 +108,16 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 Once installed, the next time you bring up an old story, it will be there.
 
+### Optional: scheduled sync and health check
+
+If you do not want to run ingestion manually, and after understanding that it reads your DSH sessions, writes Yearring data, and creates a task every 30 minutes, you can run:
+
+```bash
+node scripts\setup-sync.mjs install --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOME%\sessions" --yes
+```
+
+It installs only with explicit `--yes`, names the task with an install id (`YearringSync-<id>`), and requests an immediate run. You can remove only this instance with `node scripts\setup-sync.mjs remove --root "%DSH_HOME%\yearring\data"`; manual sync still works without installing. `node scripts\health.mjs --json` is a read-only health report (scheduler, sync, index, issues) without original text, paths, or raw error messages.
+
 ## Design principles
 
 - **The original is the single source of truth**: store everything first, derive later; append-only, never delete.
@@ -157,7 +167,7 @@ A small maker's note is in [`落款.md`](落款.md).
 
 ## Status
 
-- Version: `v0.1.8`
+- Version: `v0.1.9`
 - License: `MIT License`
 - Repository: `https://github.com/yearring/yearring`
 

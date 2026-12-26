@@ -1,6 +1,6 @@
 {
   "name": "@local/yearring",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "description": "年轮：每轮回话前，把该想起的东西递过来。0.1 回忆 / 0.2 摊开+专名 / 0.3 浮现三层 / 0.4 浮现限流",
   "type": "module",

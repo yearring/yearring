@@ -23,17 +23,22 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
+const VALUE_OPTS=new Set(['root','sessions','index-every-sec','lock-ttl-sec','python','source','exclude','dict-every-sec','decay-every-sec']);
+const FLAG_OPTS=new Set(['no-vector','dry','dry-run','no-update-check']);
+for (let i=2;i<process.argv.length;i++){const a=process.argv[i]; if(!a.startsWith('--')){console.error('多余参数：'+a);process.exit(2);} const k=a.slice(2); if(k.includes('=')){console.error('不支持等号参数：'+a);process.exit(2);} if(FLAG_OPTS.has(k))continue; if(VALUE_OPTS.has(k)){const v=process.argv[i+1]; if(v===undefined||v===''||v.startsWith('--')){console.error('参数缺值：'+a);process.exit(2);} i++; continue;} console.error('未知参数：'+a);process.exit(2);}
 const flag = (k) => process.argv.includes('--' + k);
 
 const ROOT = arg('root', defaultDataRoot());
-const SESSIONS = arg('sessions', path.join(os.homedir(), '.dsh', 'sessions'));
+const SESSIONS = arg('sessions', path.join(process.env.DSH_HOME || path.join(os.homedir(), '.dsh'), 'sessions'));
 const INDEX_EVERY = Number(arg('index-every-sec', 7200));      // 2 小时
 const DICT_EVERY = Number(arg('dict-every-sec', 72000));       // 词典：20 小时（一天一次；错过的那天开机后会补）
 const DECAY_EVERY = Number(arg('decay-every-sec', 86400));      // 衰减+重要度：一天一次（v0.1.4）
 const LOCK_TTL = Number(arg('lock-ttl-sec', 1800));             // 锁过期 30 分钟
 const PY = arg('python', path.join(HERE, 'embed-venv', 'Scripts', 'python.exe'));
 const NO_VECTOR = flag('no-vector');
-const DRY = flag('dry');
+const NO_UPDATE_CHECK = flag('no-update-check');
+const SOURCE = arg('source', 'manual');
+const DRY = flag('dry') || flag('dry-run');
 
 const LOCK = path.join(ROOT, '.sync-all.lock');
 const STATE = path.join(ROOT, 'sync-all.state.json');
@@ -49,55 +54,58 @@ const EXCLUDE = (arg('exclude', 'a87fa439') || '')
 const say = (s) => {
   const line = '[' + new Date().toISOString().slice(11, 19) + '] ' + s;
   console.log(line);
-  try { fs.appendFileSync(LOG, line + '\n'); } catch { }
+  if (!DRY) try { fs.appendFileSync(LOG, line + '\n'); } catch { }
 };
 
 // ── 单实例锁
+function pidAlive(pid) { if (!Number.isFinite(pid) || pid <= 0) return false; try { process.kill(pid, 0); return true; } catch (e) { return !!(e && e.code === 'EPERM'); } }
 function takeLock() {
-  try {
-    const st = fs.statSync(LOCK);
-    const age = (Date.now() - st.mtimeMs) / 1000;
-    if (age < LOCK_TTL) {
-      const pid = Number(fs.readFileSync(LOCK, 'utf8').trim().split(' ')[0]);
-      let alive = false;
-      try { process.kill(pid, 0); alive = true; } catch { alive = false; }
-      if (alive) return { ok: false, why: '另一个实例还在跑（PID ' + pid + '，' + Math.round(age) + ' 秒前）' };
-      say('锁是死的（PID ' + pid + ' 不在了），接管');
-    } else {
-      say('锁过期（' + Math.round(age) + ' 秒），接管');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try { const fd = fs.openSync(LOCK, 'wx'); fs.writeSync(fd, process.pid + ' ' + new Date().toISOString()); fs.closeSync(fd); return { ok: true }; }
+    catch (e) {
+      if (e.code !== 'EEXIST') return { ok: false, why: '建锁失败：' + e.code };
+      let txt, st; try { txt = fs.readFileSync(LOCK, 'utf8'); st = fs.statSync(LOCK); } catch (e2) { return { ok: false, why: '读锁失败：' + (e2.code || e2.message) }; }
+      const pid = Number(String(txt).trim().split(' ')[0]); const age = (Date.now() - st.mtimeMs) / 1000;
+      if (!Number.isFinite(pid) || pid <= 0) return { ok: false, busy: true, why: '锁文件为空或 PID 无效（可能正在创建）；不抢占' };
+      if (pidAlive(pid)) return { ok: false, busy: true, why: '另一个实例还在跑（PID ' + pid + '，' + Math.round(age) + ' 秒前）' };
+      if (attempt === 0) { say('锁是死的（PID ' + pid + ' 不在了），清理后重试'); try { fs.unlinkSync(LOCK); } catch (e3) { return { ok: false, why: '清理死锁失败：' + (e3.code || e3.message) }; } continue; }
+      return { ok: false, why: '清理死锁后仍冲突' };
     }
-  } catch { /* 没有锁，正常 */ }
-  // 决定接管之后，得先把旧锁删掉，不然 'wx' 会 EEXIST
-  try { fs.unlinkSync(LOCK); } catch { }
-  try {
-    fs.writeFileSync(LOCK, process.pid + ' ' + new Date().toISOString(), { flag: 'wx' });
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, why: '拿不到锁：' + e.message };
   }
+  return { ok: false, why: '拿不到锁' };
 }
-function dropLock() { try { fs.unlinkSync(LOCK); } catch { } }
-
+function dropLock() { if (DRY) return; try { const t = fs.readFileSync(LOCK, 'utf8'); if (Number(t.trim().split(' ')[0]) === process.pid) fs.unlinkSync(LOCK); } catch { } }
 // ── 状态
 function loadState() {
-  try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return {}; }
+  let text; try { text = fs.readFileSync(STATE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return {}; throw new Error('sync-all.state.json 读取失败：' + e.code); }
+  try { return JSON.parse(text); } catch { throw new Error('sync-all.state.json 解析失败'); }
 }
 function saveState(s) {
-  try { fs.writeFileSync(STATE, JSON.stringify(s, null, 1)); } catch { }
+  if (DRY) return;
+  try { fs.writeFileSync(STATE, JSON.stringify(s, null, 1)); } catch (e) { console.error('状态文件写入失败：' + (e && e.code || e)); process.exitCode = 1; }
 }
 
 function main() {
-  const lock = takeLock();
-  if (!lock.ok) { say('跳过：' + lock.why); process.exit(0); }
+  const lock = DRY ? { ok: true } : takeLock();
+  if (!lock.ok) { say((lock.busy ? '跳过（busy）：' : '锁错误：') + lock.why); process.exitCode = lock.busy ? 3 : 1; return; }
 
   try {
     const state = loadState();
     let totalNew = 0, filesTouched = 0, failures = 0;
 
+    state.lastAttemptAt = new Date().toISOString();
+    state.lastAttemptSource = SOURCE;
+    state.lastAttemptResult = 'running';
+    saveState(state);
+
     // ── ① 扫会话文件
     if (!fs.existsSync(SESSIONS)) {
       say('会话目录不存在：' + SESSIONS);
-      process.exit(2);
+      state.lastAttemptResult = 'failed';
+      state.consecutiveFailures = (state.consecutiveFailures || 0) + 1;
+      saveState(state);
+      process.exitCode = 2;
+      return;
     }
     const files = [];
     const skipped = [];
@@ -239,7 +247,7 @@ function main() {
     // ── ③.5 年轮·种 更新提示：一天查一次 GitHub Release（只在有 版本.txt 的发布版里；失败不算这次失败）
     //   2026-12-17 加。查的是公开的 Release，不发任何东西出去。
     try {
-      if (fs.existsSync(path.join(HERE, '..', '版本.txt'))) {
+      if (!DRY && !NO_UPDATE_CHECK && fs.existsSync(path.join(HERE, '..', '版本.txt'))) {
         const up = execFileSync(process.execPath, [path.join(HERE, 'check-update.mjs'), '--root', ROOT, '--every-sec', '86400'],
           { encoding: 'utf8', timeout: 9000, windowsHide: true });
         const ult = String(up).trim();
@@ -248,7 +256,11 @@ function main() {
     } catch { /* 查不到更新是常事，不能影响这次落库 */ }
 
     // ── ④ 状态
+    try { state.eventCount = fs.readFileSync(path.join(ROOT, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).length; } catch { state.eventCount = null; }
     state.lastRunAt = new Date().toISOString();
+    state.lastAttemptResult = failures > 0 ? 'partial' : 'success';
+    if (failures === 0) { state.lastSuccessAt = state.lastRunAt; state.lastSuccessSource = SOURCE; }
+    if (failures > 0) process.exitCode = 1;
     state.lastNew = totalNew;
     state.consecutiveFailures = failures > 0 ? ((state.consecutiveFailures || 0) + 1) : 0;
     saveState(state);

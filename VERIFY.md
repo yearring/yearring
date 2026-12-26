@@ -1,6 +1,6 @@
 # 年轮发布包验签说明
 
-这份说明对应 v0.1.8 的发布资产。
+这份说明对应 v0.1.9 的发布资产。
 
 **先读这句：** 验签只证明“这份文件与这把公钥匹配”。要相信这把公钥属于年轮的发布者，还必须在独立可信的渠道核对下面的指纹。SHA-256 和 GitHub 的 Immutable Release 都不能单独证明作者身份。
 
@@ -24,7 +24,7 @@ node -e "const c=require('node:crypto'),f=require('node:fs'); const k=c.createPu
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\yearring-seed-v0.1.8.zip -Algorithm SHA256
+Get-FileHash .\yearring-seed-v0.1.9.zip -Algorithm SHA256
 ```
 
 Linux:
@@ -33,14 +33,14 @@ Linux:
 sha256sum -c SHA256SUMS
 ```
 
-## 2. 验证 ZIP 的独立签名（较新的 v0.1.8 发布）
+## 2. 验证 ZIP 的独立签名（较新的 v0.1.9 发布）
 
-需要三个文件放在同一目录：`yearring-seed-v0.1.8.zip`、`yearring-seed-v0.1.8.zip.sig`、`yearring-ed25519.pub.pem`。
+需要三个文件放在同一目录：`yearring-seed-v0.1.9.zip`、`yearring-seed-v0.1.9.zip.sig`、`yearring-ed25519.pub.pem`。
 
-- `yearring-seed-v0.1.8.zip.sig` 是 **Base64 文本**（不是二进制），签的对象是 **ZIP 文件的原始字节**，不是它的哈希值。
+- `yearring-seed-v0.1.9.zip.sig` 是 **Base64 文本**（不是二进制），签的对象是 **ZIP 文件的原始字节**，不是它的哈希值。
 
 ```powershell
-node -e "const c=require('node:crypto'),f=require('node:fs'); const ok=c.verify(null,f.readFileSync('yearring-seed-v0.1.8.zip'),c.createPublicKey(f.readFileSync('yearring-ed25519.pub.pem')),Buffer.from(f.readFileSync('yearring-seed-v0.1.8.zip.sig','utf8'),'base64')); console.log(ok?'ZIP 签名有效 ✅':'ZIP 签名无效 ❌'); process.exit(ok?0:1)"
+node -e "const c=require('node:crypto'),f=require('node:fs'); const ok=c.verify(null,f.readFileSync('yearring-seed-v0.1.9.zip'),c.createPublicKey(f.readFileSync('yearring-ed25519.pub.pem')),Buffer.from(f.readFileSync('yearring-seed-v0.1.9.zip.sig','utf8'),'base64')); console.log(ok?'ZIP 签名有效 ✅':'ZIP 签名无效 ❌'); process.exit(ok?0:1)"
 ```
 
 ## 3. 解出包后逐文件核对

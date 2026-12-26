@@ -8,7 +8,7 @@
 
 <br>
 
-<img src="assets/readme/badge-version.svg" alt="version v0.1.8">
+<img src="assets/readme/badge-version.svg" alt="version v0.1.9">
 <img src="assets/readme/badge-license.svg" alt="license MIT">
 <img src="assets/readme/badge-open-source.svg" alt="open source AI memory">
 
@@ -109,6 +109,16 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 装好之后，下一次你翻起旧事，它就会在。
 
+### 可选：自动同步与体检
+
+不想每次手动落库时，可以在明白它会读取 DSH 会话、写入年轮数据并建一个每 30 分钟的计划任务之后运行：
+
+```bash
+node scripts\setup-sync.mjs install --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOME%\sessions" --yes
+```
+
+它只在显式 `--yes` 时安装，任务名带安装 ID（`YearringSync-<id>`），并立即运行一次。随时可以 `node scripts\setup-sync.mjs remove --root "%DSH_HOME%\yearring\data"` 移除本实例的调度；不安也会继续能手动同步。`node scripts\health.mjs --json` 是只读体检：看调度、同步、索引与问题项，不输出原话、路径或异常原文。
+
 ## 设计原则
 
 - **原话是唯一真相源**：先全存，再派生；只追加，不删除。
@@ -158,7 +168,7 @@ node scripts\sync-all.mjs --root "%DSH_HOME%\yearring\data" --sessions "%DSH_HOM
 
 ## 状态
 
-- 当前版本：`v0.1.8`
+- 当前版本：`v0.1.9`
 - 开源协议：`MIT License`
 - 仓库地址：`https://github.com/yearring/yearring`
 
